@@ -1,0 +1,36 @@
+# LCARS Dusk for Omarchy. Same palette as the LCARS Dusk theme for T3 Code:
+# the LCARS colour families at low saturation on soft charcoal, not black.
+mode = "dark"
+
+accent = "#bd9068"
+selection = "#34324a"
+muted = "#6a6678"
+
+background = "#15161b"
+dark_background = "#111217"
+darker_background = "#0e0f13"
+lighter_background = "#1e1f27"
+
+foreground = "#b4a997"
+dark_foreground = "#8f877b"
+light_foreground = "#c4b9a6"
+bright_foreground = "#d3c8b5"
+
+red = "#b0675f"
+yellow = "#b39255"
+orange = "#c4966c"
+green = "#6f9580"
+cyan = "#7f9fa9"
+blue = "#6d87a6"
+magenta = "#a096bc"
+brown = "#8a6f58"
+
+bright_red = "#c98a82"
+bright_yellow = "#cbb282"
+bright_green = "#8fb09c"
+bright_cyan = "#9cb8c0"
+bright_blue = "#8aa2bf"
+bright_magenta = "#b5accd"
+
+hyprland_active_border = "rgba(bd9068dd) rgba(7f779cdd) 45deg"
+hyprland_inactive_border = "rgba(2a2b34cc)"

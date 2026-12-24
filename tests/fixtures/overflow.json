@@ -1,0 +1,701 @@
+{
+ "schema": 1,
+ "ts": 1798140000000,
+ "host": {
+  "name": "enterprise",
+  "kernel": "7.3.0-1-99-ARCH",
+  "uptime_s": 94320
+ },
+ "machine": {
+  "cpu_pct": 34.2,
+  "cores": 18,
+  "load": [
+   6.1,
+   4.2,
+   3.0
+  ],
+  "temp_c": 57.4,
+  "mem_used": 16106127360,
+  "mem_total": 36507222016,
+  "swap_used": 268435456,
+  "swap_total": 8589934592,
+  "disk_used": 54760833024,
+  "disk_total": 994284929024,
+  "fans_rpm": [
+   1810,
+   1795
+  ],
+  "battery": {
+   "pct": 88,
+   "status": "Charging"
+  },
+  "net": {
+   "iface": "wlan0",
+   "rx_bps": 2411724,
+   "tx_bps": 183500
+  },
+  "top": [
+   {
+    "name": "claude",
+    "cpu_pct": 61.0,
+    "rss": 954204160
+   },
+   {
+    "name": "chrome",
+    "cpu_pct": 22.4,
+    "rss": 2411724800
+   },
+   {
+    "name": "t3code",
+    "cpu_pct": 14.9,
+    "rss": 1258291200
+   },
+   {
+    "name": "quickshell",
+    "cpu_pct": 6.1,
+    "rss": 503316480
+   },
+   {
+    "name": "Hyprland",
+    "cpu_pct": 3.3,
+    "rss": 220200960
+   }
+  ]
+ },
+ "t3": {
+  "active": [
+   {
+    "id": "o0",
+    "title": "A very long thread title that keeps going well past the end of any sensible column <b>with markup</b> <img src=x> and mo",
+    "project": "an-extremely-long-project-directory-name-that-overflows",
+    "provider": "claude",
+    "model": "claude-opus-5-6",
+    "effort": "high",
+    "status": "waiting",
+    "waiting": true,
+    "started_ms": 1798137480000,
+    "branch": "main",
+    "subagents": 0,
+    "note": "A very long thread title that keeps going well past the end of any sensible column <b>with markup</b> <img src=x> and mo A very long thread title that keeps go"
+   },
+   {
+    "id": "o1",
+    "title": "A very long thread title that keeps going well past the end of any sensible column <b>with markup</b> <img src=x> and mo",
+    "project": "an-extremely-long-project-directory-name-that-overflows",
+    "provider": "claude",
+    "model": "claude-opus-5-6",
+    "effort": "high",
+    "status": "running",
+    "waiting": false,
+    "started_ms": 1798138920000,
+    "branch": "main",
+    "subagents": 2,
+    "note": "A very long thread title that keeps going well past the end of any sensible column <b>with markup</b> <img src=x> and mo A very long thread title that keeps go"
+   },
+   {
+    "id": "o2",
+    "title": "A very long thread title that keeps going well past the end of any sensible column <b>with markup</b> <img src=x> and mo",
+    "project": "an-extremely-long-project-directory-name-that-overflows",
+    "provider": "gemini",
+    "model": "gemini-4-neon-high",
+    "effort": "high",
+    "status": "running",
+    "waiting": false,
+    "started_ms": 1798139580000,
+    "branch": "feat/export",
+    "subagents": 0,
+    "note": "A very long thread title that keeps going well past the end of any sensible column <b>with markup</b> <img src=x> and mo A very long thread title that keeps go"
+   },
+   {
+    "id": "o3",
+    "title": "A very long thread title that keeps going well past the end of any sensible column <b>with markup</b> <img src=x> and mo",
+    "project": "an-extremely-long-project-directory-name-that-overflows",
+    "provider": "codex",
+    "model": "gpt-6.3-astra",
+    "effort": "xhigh",
+    "status": "queued",
+    "waiting": false,
+    "started_ms": 1798139940000,
+    "branch": null,
+    "subagents": 0,
+    "note": "A very long thread title that keeps going well past the end of any sensible column <b>with markup</b> <img src=x> and mo A very long thread title that keeps go"
+   },
+   {
+    "id": "o4",
+    "title": "A very long thread title that keeps going well past the end of any sensible column <b>with markup</b> <img src=x> and mo",
+    "project": "an-extremely-long-project-directory-name-that-overflows",
+    "provider": "claude",
+    "model": "claude-opus-5-6",
+    "effort": "high",
+    "status": "waiting",
+    "waiting": true,
+    "started_ms": 1798137480000,
+    "branch": "main",
+    "subagents": 0,
+    "note": "A very long thread title that keeps going well past the end of any sensible column <b>with markup</b> <img src=x> and mo A very long thread title that keeps go"
+   },
+   {
+    "id": "o5",
+    "title": "A very long thread title that keeps going well past the end of any sensible column <b>with markup</b> <img src=x> and mo",
+    "project": "an-extremely-long-project-directory-name-that-overflows",
+    "provider": "claude",
+    "model": "claude-opus-5-6",
+    "effort": "high",
+    "status": "running",
+    "waiting": false,
+    "started_ms": 1798138920000,
+    "branch": "main",
+    "subagents": 2,
+    "note": "A very long thread title that keeps going well past the end of any sensible column <b>with markup</b> <img src=x> and mo A very long thread title that keeps go"
+   },
+   {
+    "id": "o6",
+    "title": "A very long thread title that keeps going well past the end of any sensible column <b>with markup</b> <img src=x> and mo",
+    "project": "an-extremely-long-project-directory-name-that-overflows",
+    "provider": "gemini",
+    "model": "gemini-4-neon-high",
+    "effort": "high",
+    "status": "running",
+    "waiting": false,
+    "started_ms": 1798139580000,
+    "branch": "feat/export",
+    "subagents": 0,
+    "note": "A very long thread title that keeps going well past the end of any sensible column <b>with markup</b> <img src=x> and mo A very long thread title that keeps go"
+   },
+   {
+    "id": "o7",
+    "title": "A very long thread title that keeps going well past the end of any sensible column <b>with markup</b> <img src=x> and mo",
+    "project": "an-extremely-long-project-directory-name-that-overflows",
+    "provider": "codex",
+    "model": "gpt-6.3-astra",
+    "effort": "xhigh",
+    "status": "queued",
+    "waiting": false,
+    "started_ms": 1798139940000,
+    "branch": null,
+    "subagents": 0,
+    "note": "A very long thread title that keeps going well past the end of any sensible column <b>with markup</b> <img src=x> and mo A very long thread title that keeps go"
+   },
+   {
+    "id": "o8",
+    "title": "A very long thread title that keeps going well past the end of any sensible column <b>with markup</b> <img src=x> and mo",
+    "project": "an-extremely-long-project-directory-name-that-overflows",
+    "provider": "claude",
+    "model": "claude-opus-5-6",
+    "effort": "high",
+    "status": "waiting",
+    "waiting": true,
+    "started_ms": 1798137480000,
+    "branch": "main",
+    "subagents": 0,
+    "note": "A very long thread title that keeps going well past the end of any sensible column <b>with markup</b> <img src=x> and mo A very long thread title that keeps go"
+   },
+   {
+    "id": "o9",
+    "title": "A very long thread title that keeps going well past the end of any sensible column <b>with markup</b> <img src=x> and mo",
+    "project": "an-extremely-long-project-directory-name-that-overflows",
+    "provider": "claude",
+    "model": "claude-opus-5-6",
+    "effort": "high",
+    "status": "running",
+    "waiting": false,
+    "started_ms": 1798138920000,
+    "branch": "main",
+    "subagents": 2,
+    "note": "A very long thread title that keeps going well past the end of any sensible column <b>with markup</b> <img src=x> and mo A very long thread title that keeps go"
+   },
+   {
+    "id": "o10",
+    "title": "A very long thread title that keeps going well past the end of any sensible column <b>with markup</b> <img src=x> and mo",
+    "project": "an-extremely-long-project-directory-name-that-overflows",
+    "provider": "gemini",
+    "model": "gemini-4-neon-high",
+    "effort": "high",
+    "status": "running",
+    "waiting": false,
+    "started_ms": 1798139580000,
+    "branch": "feat/export",
+    "subagents": 0,
+    "note": "A very long thread title that keeps going well past the end of any sensible column <b>with markup</b> <img src=x> and mo A very long thread title that keeps go"
+   },
+   {
+    "id": "o11",
+    "title": "A very long thread title that keeps going well past the end of any sensible column <b>with markup</b> <img src=x> and mo",
+    "project": "an-extremely-long-project-directory-name-that-overflows",
+    "provider": "codex",
+    "model": "gpt-6.3-astra",
+    "effort": "xhigh",
+    "status": "queued",
+    "waiting": false,
+    "started_ms": 1798139940000,
+    "branch": null,
+    "subagents": 0,
+    "note": "A very long thread title that keeps going well past the end of any sensible column <b>with markup</b> <img src=x> and mo A very long thread title that keeps go"
+   }
+  ],
+  "recent": [
+   {
+    "id": "p0",
+    "title": "A very long thread title that keeps going well past the end of any sensible column <b>with markup</b> <img src=x> and mo",
+    "project": "Coding",
+    "provider": "claude",
+    "model": "claude-opus-5-6",
+    "status": "completed",
+    "completed_ms": 1798127280000,
+    "duration_s": 1840
+   },
+   {
+    "id": "p1",
+    "title": "A very long thread title that keeps going well past the end of any sensible column <b>with markup</b> <img src=x> and mo",
+    "project": "Coding",
+    "provider": "claude",
+    "model": "claude-opus-5-6",
+    "status": "completed",
+    "completed_ms": 1798059600000,
+    "duration_s": 640
+   },
+   {
+    "id": "p2",
+    "title": "A very long thread title that keeps going well past the end of any sensible column <b>with markup</b> <img src=x> and mo",
+    "project": "Home",
+    "provider": "gemini",
+    "model": "gemini-4-neon",
+    "status": "completed",
+    "completed_ms": 1798058040000,
+    "duration_s": 301
+   },
+   {
+    "id": "p3",
+    "title": "A very long thread title that keeps going well past the end of any sensible column <b>with markup</b> <img src=x> and mo",
+    "project": "Coding",
+    "provider": "codex",
+    "model": "gpt-6.3-astra",
+    "status": "interrupted",
+    "completed_ms": 1798041600000,
+    "duration_s": 955
+   },
+   {
+    "id": "p4",
+    "title": "A very long thread title that keeps going well past the end of any sensible column <b>with markup</b> <img src=x> and mo",
+    "project": "Home",
+    "provider": "gemini",
+    "model": "gemini-4-neon",
+    "status": "completed",
+    "completed_ms": 1798046400000,
+    "duration_s": 420
+   },
+   {
+    "id": "p5",
+    "title": "A very long thread title that keeps going well past the end of any sensible column <b>with markup</b> <img src=x> and mo",
+    "project": "Coding",
+    "provider": "claude",
+    "model": "claude-opus-5-6",
+    "status": "completed",
+    "completed_ms": 1798031400000,
+    "duration_s": 5400
+   },
+   {
+    "id": "p6",
+    "title": "A very long thread title that keeps going well past the end of any sensible column <b>with markup</b> <img src=x> and mo",
+    "project": "Coding",
+    "provider": "claude",
+    "model": "claude-opus-5-6",
+    "status": "completed",
+    "completed_ms": 1798026000000,
+    "duration_s": 2210
+   },
+   {
+    "id": "p7",
+    "title": "A very long thread title that keeps going well past the end of any sensible column <b>with markup</b> <img src=x> and mo",
+    "project": "Home",
+    "provider": "gemini",
+    "model": "gemini-4-neon",
+    "status": "completed",
+    "completed_ms": 1798020000000,
+    "duration_s": 770
+   },
+   {
+    "id": "p8",
+    "title": "A very long thread title that keeps going well past the end of any sensible column <b>with markup</b> <img src=x> and mo",
+    "project": "Coding",
+    "provider": "claude",
+    "model": "claude-opus-5-6",
+    "status": "completed",
+    "completed_ms": 1798127280000,
+    "duration_s": 1840
+   },
+   {
+    "id": "p9",
+    "title": "A very long thread title that keeps going well past the end of any sensible column <b>with markup</b> <img src=x> and mo",
+    "project": "Coding",
+    "provider": "claude",
+    "model": "claude-opus-5-6",
+    "status": "completed",
+    "completed_ms": 1798059600000,
+    "duration_s": 640
+   },
+   {
+    "id": "p10",
+    "title": "A very long thread title that keeps going well past the end of any sensible column <b>with markup</b> <img src=x> and mo",
+    "project": "Home",
+    "provider": "gemini",
+    "model": "gemini-4-neon",
+    "status": "completed",
+    "completed_ms": 1798058040000,
+    "duration_s": 301
+   },
+   {
+    "id": "p11",
+    "title": "A very long thread title that keeps going well past the end of any sensible column <b>with markup</b> <img src=x> and mo",
+    "project": "Coding",
+    "provider": "codex",
+    "model": "gpt-6.3-astra",
+    "status": "interrupted",
+    "completed_ms": 1798041600000,
+    "duration_s": 955
+   }
+  ],
+  "today": {
+   "runs": 14,
+   "threads": 6
+  },
+  "hours": [
+   0,
+   0,
+   0,
+   1,
+   0,
+   0,
+   0,
+   0,
+   2,
+   5,
+   3,
+   4,
+   1,
+   0,
+   2,
+   6,
+   7,
+   3,
+   1,
+   0,
+   2,
+   4,
+   3,
+   5
+  ],
+  "scheduled": [
+   {
+    "title": "Weekly dependency report",
+    "next_ms": 1798190400000
+   }
+  ]
+ },
+ "agents": [
+  {
+   "provider": "claude",
+   "host": "T3 Code",
+   "project": "an-extremely-long-project-directory-name",
+   "pid": 100,
+   "uptime_s": 1080,
+   "cpu_pct": 38.0,
+   "rss": 671088640
+  },
+  {
+   "provider": "claude",
+   "host": "T3 Code",
+   "project": "an-extremely-long-project-directory-name",
+   "pid": 101,
+   "uptime_s": 2520,
+   "cpu_pct": 0.4,
+   "rss": 429916160
+  },
+  {
+   "provider": "gemini",
+   "host": "T3 Code",
+   "project": "an-extremely-long-project-directory-name",
+   "pid": 102,
+   "uptime_s": 420,
+   "cpu_pct": 11.2,
+   "rss": 399507456
+  },
+  {
+   "provider": "codex",
+   "host": "Herdr",
+   "project": "an-extremely-long-project-directory-name",
+   "pid": 103,
+   "uptime_s": 9000,
+   "cpu_pct": 2.0,
+   "rss": 230686720
+  },
+  {
+   "provider": "claude",
+   "host": "Ringer",
+   "project": "an-extremely-long-project-directory-name",
+   "pid": 104,
+   "uptime_s": 300,
+   "cpu_pct": 21.5,
+   "rss": 367001600
+  },
+  {
+   "provider": "claude",
+   "host": "T3 Code",
+   "project": "an-extremely-long-project-directory-name",
+   "pid": 105,
+   "uptime_s": 1080,
+   "cpu_pct": 38.0,
+   "rss": 671088640
+  },
+  {
+   "provider": "claude",
+   "host": "T3 Code",
+   "project": "an-extremely-long-project-directory-name",
+   "pid": 106,
+   "uptime_s": 2520,
+   "cpu_pct": 0.4,
+   "rss": 429916160
+  },
+  {
+   "provider": "gemini",
+   "host": "T3 Code",
+   "project": "an-extremely-long-project-directory-name",
+   "pid": 107,
+   "uptime_s": 420,
+   "cpu_pct": 11.2,
+   "rss": 399507456
+  },
+  {
+   "provider": "codex",
+   "host": "Herdr",
+   "project": "an-extremely-long-project-directory-name",
+   "pid": 108,
+   "uptime_s": 9000,
+   "cpu_pct": 2.0,
+   "rss": 230686720
+  },
+  {
+   "provider": "claude",
+   "host": "Ringer",
+   "project": "an-extremely-long-project-directory-name",
+   "pid": 109,
+   "uptime_s": 300,
+   "cpu_pct": 21.5,
+   "rss": 367001600
+  },
+  {
+   "provider": "claude",
+   "host": "T3 Code",
+   "project": "an-extremely-long-project-directory-name",
+   "pid": 110,
+   "uptime_s": 1080,
+   "cpu_pct": 38.0,
+   "rss": 671088640
+  },
+  {
+   "provider": "claude",
+   "host": "T3 Code",
+   "project": "an-extremely-long-project-directory-name",
+   "pid": 111,
+   "uptime_s": 2520,
+   "cpu_pct": 0.4,
+   "rss": 429916160
+  },
+  {
+   "provider": "gemini",
+   "host": "T3 Code",
+   "project": "an-extremely-long-project-directory-name",
+   "pid": 112,
+   "uptime_s": 420,
+   "cpu_pct": 11.2,
+   "rss": 399507456
+  },
+  {
+   "provider": "codex",
+   "host": "Herdr",
+   "project": "an-extremely-long-project-directory-name",
+   "pid": 113,
+   "uptime_s": 9000,
+   "cpu_pct": 2.0,
+   "rss": 230686720
+  },
+  {
+   "provider": "claude",
+   "host": "Ringer",
+   "project": "an-extremely-long-project-directory-name",
+   "pid": 114,
+   "uptime_s": 300,
+   "cpu_pct": 21.5,
+   "rss": 367001600
+  },
+  {
+   "provider": "claude",
+   "host": "T3 Code",
+   "project": "an-extremely-long-project-directory-name",
+   "pid": 115,
+   "uptime_s": 1080,
+   "cpu_pct": 38.0,
+   "rss": 671088640
+  }
+ ],
+ "ringer": {
+  "active": [
+   {
+    "name": "a-long-ringer-run-name-for-overflow",
+    "done": 13,
+    "total": 24,
+    "fail": 0,
+    "running": 2,
+    "started_ms": 1798139460000,
+    "pass": 1
+   },
+   {
+    "name": "a-long-ringer-run-name-for-overflow",
+    "done": 13,
+    "total": 24,
+    "fail": 0,
+    "running": 2,
+    "started_ms": 1798139460000,
+    "pass": 1
+   },
+   {
+    "name": "a-long-ringer-run-name-for-overflow",
+    "done": 13,
+    "total": 24,
+    "fail": 0,
+    "running": 2,
+    "started_ms": 1798139460000,
+    "pass": 1
+   },
+   {
+    "name": "a-long-ringer-run-name-for-overflow",
+    "done": 13,
+    "total": 24,
+    "fail": 0,
+    "running": 2,
+    "started_ms": 1798139460000,
+    "pass": 1
+   }
+  ],
+  "last": {
+   "name": "nightly-render",
+   "fail": 0,
+   "total": 1,
+   "finished_ms": 1797966000000,
+   "pass": 1
+  }
+ },
+ "usage": [
+  {
+   "id": "claude",
+   "name": "Claude",
+   "tier": "Pro",
+   "today_tokens": 13895282,
+   "today_prompts": 19,
+   "days": [
+    0,
+    2100000,
+    0,
+    8000000,
+    17097447,
+    150510116,
+    13895282
+   ],
+   "limits": [
+    {
+     "label": "Session (5-hour)",
+     "pct": 78.0,
+     "resets_ms": 1798142820000
+    },
+    {
+     "label": "Weekly (7-day)",
+     "pct": 31.0,
+     "resets_ms": 1798658400000
+    }
+   ],
+   "stale": false
+  },
+  {
+   "id": "codex",
+   "name": "Codex",
+   "tier": "Pro 100",
+   "today_tokens": 427028,
+   "today_prompts": 1,
+   "days": [
+    0,
+    0,
+    0,
+    0,
+    24293942,
+    16492436,
+    427028
+   ],
+   "limits": [
+    {
+     "label": "Weekly (7-day)",
+     "pct": 12.0,
+     "resets_ms": 1798399200000
+    }
+   ],
+   "stale": false
+  },
+  {
+   "id": "gemini",
+   "name": "Antigravity",
+   "tier": "",
+   "today_tokens": 0,
+   "today_prompts": 0,
+   "days": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    382430,
+    0
+   ],
+   "limits": [
+    {
+     "label": "Session (5-hour)",
+     "pct": 11.5,
+     "resets_ms": 1798147080000
+    },
+    {
+     "label": "Weekly (7-day)",
+     "pct": 39.1,
+     "resets_ms": 1798330800000
+    },
+    {
+     "label": "Claude/GPT Weekly",
+     "pct": 50.0,
+     "resets_ms": 1798399200000
+    }
+   ],
+   "stale": false
+  },
+  {
+   "id": "grok",
+   "name": "Grok",
+   "tier": "",
+   "today_tokens": 0,
+   "today_prompts": 0,
+   "days": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "limits": [
+    {
+     "label": "Weekly",
+     "pct": 92.0,
+     "resets_ms": 1798485600000
+    }
+   ],
+   "stale": true
+  }
+ ]
+}

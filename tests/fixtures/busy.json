@@ -1,0 +1,423 @@
+{
+ "schema": 1,
+ "ts": 1798140000000,
+ "host": {
+  "name": "enterprise",
+  "kernel": "7.3.0-1-99-ARCH",
+  "uptime_s": 94320
+ },
+ "machine": {
+  "cpu_pct": 34.2,
+  "cores": 18,
+  "load": [
+   6.1,
+   4.2,
+   3.0
+  ],
+  "temp_c": 57.4,
+  "mem_used": 16106127360,
+  "mem_total": 36507222016,
+  "swap_used": 268435456,
+  "swap_total": 8589934592,
+  "disk_used": 54760833024,
+  "disk_total": 994284929024,
+  "fans_rpm": [
+   1810,
+   1795
+  ],
+  "battery": {
+   "pct": 88,
+   "status": "Charging"
+  },
+  "net": {
+   "iface": "wlan0",
+   "rx_bps": 2411724,
+   "tx_bps": 183500
+  },
+  "top": [
+   {
+    "name": "claude",
+    "cpu_pct": 61.0,
+    "rss": 954204160
+   },
+   {
+    "name": "chrome",
+    "cpu_pct": 22.4,
+    "rss": 2411724800
+   },
+   {
+    "name": "t3code",
+    "cpu_pct": 14.9,
+    "rss": 1258291200
+   },
+   {
+    "name": "quickshell",
+    "cpu_pct": 6.1,
+    "rss": 503316480
+   },
+   {
+    "name": "Hyprland",
+    "cpu_pct": 3.3,
+    "rss": 220200960
+   }
+  ]
+ },
+ "t3": {
+  "active": [
+   {
+    "id": "t1",
+    "title": "Resolve reviewer comments on the settings migration before it ships",
+    "project": "Coding",
+    "provider": "claude",
+    "model": "claude-opus-5-6",
+    "effort": "high",
+    "status": "waiting",
+    "waiting": true,
+    "started_ms": 1798137480000,
+    "branch": "main",
+    "subagents": 0,
+    "note": "I need a decision: keep the legacy key for one release, or drop it now?"
+   },
+   {
+    "id": "t2",
+    "title": "Muted desktop overview",
+    "project": "Coding",
+    "provider": "claude",
+    "model": "claude-opus-5-6",
+    "effort": "high",
+    "status": "running",
+    "waiting": false,
+    "started_ms": 1798138920000,
+    "branch": "main",
+    "subagents": 2,
+    "note": "Building the reader and the view as two workers."
+   },
+   {
+    "id": "t3",
+    "title": "Standalone character sheet",
+    "project": "character-sheet",
+    "provider": "gemini",
+    "model": "gemini-4-neon-high",
+    "effort": "high",
+    "status": "running",
+    "waiting": false,
+    "started_ms": 1798139580000,
+    "branch": "feat/export",
+    "subagents": 0,
+    "note": "Running the export tests again after the font change."
+   },
+   {
+    "id": "t4",
+    "title": "Kernel dock regression bisect",
+    "project": "audio-driver",
+    "provider": "codex",
+    "model": "gpt-6.3-astra",
+    "effort": "xhigh",
+    "status": "queued",
+    "waiting": false,
+    "started_ms": 1798139940000,
+    "branch": null,
+    "subagents": 0,
+    "note": null
+   }
+  ],
+  "recent": [
+   {
+    "id": "r1",
+    "title": "Audio driver patch review",
+    "project": "Coding",
+    "provider": "claude",
+    "model": "claude-opus-5-6",
+    "status": "completed",
+    "completed_ms": 1798127280000,
+    "duration_s": 1840
+   },
+   {
+    "id": "r2",
+    "title": "Triage pull request notifications",
+    "project": "Coding",
+    "provider": "claude",
+    "model": "claude-opus-5-6",
+    "status": "completed",
+    "completed_ms": 1798059600000,
+    "duration_s": 640
+   },
+   {
+    "id": "r3",
+    "title": "Fan panel settings error",
+    "project": "Home",
+    "provider": "gemini",
+    "model": "gemini-4-neon",
+    "status": "completed",
+    "completed_ms": 1798058040000,
+    "duration_s": 301
+   },
+   {
+    "id": "r4",
+    "title": "Set up the map viewer",
+    "project": "Coding",
+    "provider": "codex",
+    "model": "gpt-6.3-astra",
+    "status": "interrupted",
+    "completed_ms": 1798041600000,
+    "duration_s": 955
+   },
+   {
+    "id": "r5",
+    "title": "Stream deck controls",
+    "project": "Home",
+    "provider": "gemini",
+    "model": "gemini-4-neon",
+    "status": "completed",
+    "completed_ms": 1798046400000,
+    "duration_s": 420
+   },
+   {
+    "id": "r6",
+    "title": "Release plan implementation",
+    "project": "Coding",
+    "provider": "claude",
+    "model": "claude-opus-5-6",
+    "status": "completed",
+    "completed_ms": 1798031400000,
+    "duration_s": 5400
+   },
+   {
+    "id": "r7",
+    "title": "Photo editor on Omarchy",
+    "project": "Coding",
+    "provider": "claude",
+    "model": "claude-opus-5-6",
+    "status": "completed",
+    "completed_ms": 1798026000000,
+    "duration_s": 2210
+   },
+   {
+    "id": "r8",
+    "title": "Desktop setup audit",
+    "project": "Home",
+    "provider": "gemini",
+    "model": "gemini-4-neon",
+    "status": "completed",
+    "completed_ms": 1798020000000,
+    "duration_s": 770
+   }
+  ],
+  "today": {
+   "runs": 14,
+   "threads": 6
+  },
+  "hours": [
+   0,
+   0,
+   0,
+   1,
+   0,
+   0,
+   0,
+   0,
+   2,
+   5,
+   3,
+   4,
+   1,
+   0,
+   2,
+   6,
+   7,
+   3,
+   1,
+   0,
+   2,
+   4,
+   3,
+   5
+  ],
+  "scheduled": [
+   {
+    "title": "Weekly dependency report",
+    "next_ms": 1798190400000
+   }
+  ]
+ },
+ "agents": [
+  {
+   "provider": "claude",
+   "host": "T3 Code",
+   "project": "Coding",
+   "pid": 43674,
+   "uptime_s": 1080,
+   "cpu_pct": 38.0,
+   "rss": 671088640
+  },
+  {
+   "provider": "claude",
+   "host": "T3 Code",
+   "project": "Coding",
+   "pid": 50701,
+   "uptime_s": 2520,
+   "cpu_pct": 0.4,
+   "rss": 429916160
+  },
+  {
+   "provider": "gemini",
+   "host": "T3 Code",
+   "project": "character-sheet",
+   "pid": 39204,
+   "uptime_s": 420,
+   "cpu_pct": 11.2,
+   "rss": 399507456
+  },
+  {
+   "provider": "codex",
+   "host": "Herdr",
+   "project": "ringer",
+   "pid": 61002,
+   "uptime_s": 9000,
+   "cpu_pct": 2.0,
+   "rss": 230686720
+  },
+  {
+   "provider": "claude",
+   "host": "Ringer",
+   "project": "reader-tests",
+   "pid": 70110,
+   "uptime_s": 300,
+   "cpu_pct": 21.5,
+   "rss": 367001600
+  }
+ ],
+ "ringer": {
+  "active": [
+   {
+    "name": "desktop-view",
+    "done": 1,
+    "total": 3,
+    "fail": 0,
+    "running": 2,
+    "started_ms": 1798139460000,
+    "pass": 1
+   }
+  ],
+  "last": {
+   "name": "nightly-render",
+   "fail": 0,
+   "total": 1,
+   "finished_ms": 1797966000000,
+   "pass": 1
+  }
+ },
+ "usage": [
+  {
+   "id": "claude",
+   "name": "Claude",
+   "tier": "Pro",
+   "today_tokens": 13895282,
+   "today_prompts": 19,
+   "days": [
+    0,
+    2100000,
+    0,
+    8000000,
+    17097447,
+    150510116,
+    13895282
+   ],
+   "limits": [
+    {
+     "label": "Session (5-hour)",
+     "pct": 78.0,
+     "resets_ms": 1798142820000
+    },
+    {
+     "label": "Weekly (7-day)",
+     "pct": 31.0,
+     "resets_ms": 1798658400000
+    }
+   ],
+   "stale": false
+  },
+  {
+   "id": "codex",
+   "name": "Codex",
+   "tier": "Pro 100",
+   "today_tokens": 427028,
+   "today_prompts": 1,
+   "days": [
+    0,
+    0,
+    0,
+    0,
+    24293942,
+    16492436,
+    427028
+   ],
+   "limits": [
+    {
+     "label": "Weekly (7-day)",
+     "pct": 12.0,
+     "resets_ms": 1798399200000
+    }
+   ],
+   "stale": false
+  },
+  {
+   "id": "gemini",
+   "name": "Antigravity",
+   "tier": "",
+   "today_tokens": 0,
+   "today_prompts": 0,
+   "days": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    382430,
+    0
+   ],
+   "limits": [
+    {
+     "label": "Session (5-hour)",
+     "pct": 11.5,
+     "resets_ms": 1798147080000
+    },
+    {
+     "label": "Weekly (7-day)",
+     "pct": 39.1,
+     "resets_ms": 1798330800000
+    },
+    {
+     "label": "Claude/GPT Weekly",
+     "pct": 50.0,
+     "resets_ms": 1798399200000
+    }
+   ],
+   "stale": false
+  },
+  {
+   "id": "grok",
+   "name": "Grok",
+   "tier": "",
+   "today_tokens": 0,
+   "today_prompts": 0,
+   "days": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "limits": [
+    {
+     "label": "Weekly",
+     "pct": 92.0,
+     "resets_ms": 1798485600000
+    }
+   ],
+   "stale": true
+  }
+ ]
+}

@@ -1,0 +1,293 @@
+{
+ "schema": 1,
+ "ts": 1798140000000,
+ "host": {
+  "name": "enterprise",
+  "kernel": "7.3.0-1-99-ARCH",
+  "uptime_s": 94320
+ },
+ "machine": {
+  "cpu_pct": 1.1,
+  "cores": 18,
+  "load": [
+   6.1,
+   4.2,
+   3.0
+  ],
+  "temp_c": 99.6,
+  "mem_used": 16106127360,
+  "mem_total": 36507222016,
+  "swap_used": 268435456,
+  "swap_total": 8589934592,
+  "disk_used": 54760833024,
+  "disk_total": 994284929024,
+  "fans_rpm": [],
+  "battery": null,
+  "net": {
+   "iface": "wlan0",
+   "rx_bps": 2411724,
+   "tx_bps": 183500
+  },
+  "top": [
+   {
+    "name": "claude",
+    "cpu_pct": 61.0,
+    "rss": 954204160
+   },
+   {
+    "name": "chrome",
+    "cpu_pct": 22.4,
+    "rss": 2411724800
+   },
+   {
+    "name": "t3code",
+    "cpu_pct": 14.9,
+    "rss": 1258291200
+   },
+   {
+    "name": "quickshell",
+    "cpu_pct": 6.1,
+    "rss": 503316480
+   },
+   {
+    "name": "Hyprland",
+    "cpu_pct": 3.3,
+    "rss": 220200960
+   }
+  ]
+ },
+ "t3": {
+  "active": [],
+  "recent": [
+   {
+    "id": "r1",
+    "title": "Audio driver patch review",
+    "project": "Coding",
+    "provider": "claude",
+    "model": "claude-opus-5-6",
+    "status": "completed",
+    "completed_ms": 1798127280000,
+    "duration_s": 1840
+   },
+   {
+    "id": "r2",
+    "title": "Triage pull request notifications",
+    "project": "Coding",
+    "provider": "claude",
+    "model": "claude-opus-5-6",
+    "status": "completed",
+    "completed_ms": 1798059600000,
+    "duration_s": 640
+   },
+   {
+    "id": "r3",
+    "title": "Fan panel settings error",
+    "project": "Home",
+    "provider": "gemini",
+    "model": "gemini-4-neon",
+    "status": "completed",
+    "completed_ms": 1798058040000,
+    "duration_s": 301
+   },
+   {
+    "id": "r4",
+    "title": "Set up the map viewer",
+    "project": "Coding",
+    "provider": "codex",
+    "model": "gpt-6.3-astra",
+    "status": "interrupted",
+    "completed_ms": 1798041600000,
+    "duration_s": 955
+   },
+   {
+    "id": "r5",
+    "title": "Stream deck controls",
+    "project": "Home",
+    "provider": "gemini",
+    "model": "gemini-4-neon",
+    "status": "completed",
+    "completed_ms": 1798046400000,
+    "duration_s": 420
+   },
+   {
+    "id": "r6",
+    "title": "Release plan implementation",
+    "project": "Coding",
+    "provider": "claude",
+    "model": "claude-opus-5-6",
+    "status": "completed",
+    "completed_ms": 1798031400000,
+    "duration_s": 5400
+   },
+   {
+    "id": "r7",
+    "title": "Photo editor on Omarchy",
+    "project": "Coding",
+    "provider": "claude",
+    "model": "claude-opus-5-6",
+    "status": "completed",
+    "completed_ms": 1798026000000,
+    "duration_s": 2210
+   },
+   {
+    "id": "r8",
+    "title": "Desktop setup audit",
+    "project": "Home",
+    "provider": "gemini",
+    "model": "gemini-4-neon",
+    "status": "completed",
+    "completed_ms": 1798020000000,
+    "duration_s": 770
+   }
+  ],
+  "today": {
+   "runs": 0,
+   "threads": 0
+  },
+  "hours": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "scheduled": []
+ },
+ "agents": [],
+ "ringer": {
+  "active": [],
+  "last": null
+ },
+ "usage": [
+  {
+   "id": "claude",
+   "name": "Claude",
+   "tier": "Pro",
+   "today_tokens": 13895282,
+   "today_prompts": 19,
+   "days": [
+    0,
+    2100000,
+    0,
+    8000000,
+    17097447,
+    150510116,
+    13895282
+   ],
+   "limits": [
+    {
+     "label": "Session (5-hour)",
+     "pct": 78.0,
+     "resets_ms": 1798142820000
+    },
+    {
+     "label": "Weekly (7-day)",
+     "pct": 31.0,
+     "resets_ms": 1798658400000
+    }
+   ],
+   "stale": false
+  },
+  {
+   "id": "codex",
+   "name": "Codex",
+   "tier": "Pro 100",
+   "today_tokens": 427028,
+   "today_prompts": 1,
+   "days": [
+    0,
+    0,
+    0,
+    0,
+    24293942,
+    16492436,
+    427028
+   ],
+   "limits": [
+    {
+     "label": "Weekly (7-day)",
+     "pct": 12.0,
+     "resets_ms": 1798399200000
+    }
+   ],
+   "stale": false
+  },
+  {
+   "id": "gemini",
+   "name": "Antigravity",
+   "tier": "",
+   "today_tokens": 0,
+   "today_prompts": 0,
+   "days": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    382430,
+    0
+   ],
+   "limits": [
+    {
+     "label": "Session (5-hour)",
+     "pct": 11.5,
+     "resets_ms": 1798147080000
+    },
+    {
+     "label": "Weekly (7-day)",
+     "pct": 39.1,
+     "resets_ms": 1798330800000
+    },
+    {
+     "label": "Claude/GPT Weekly",
+     "pct": 50.0,
+     "resets_ms": 1798399200000
+    }
+   ],
+   "stale": false
+  },
+  {
+   "id": "grok",
+   "name": "Grok",
+   "tier": "",
+   "today_tokens": 0,
+   "today_prompts": 0,
+   "days": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "limits": [
+    {
+     "label": "Weekly",
+     "pct": 20,
+     "resets_ms": 1798485600000
+    }
+   ],
+   "stale": true
+  }
+ ]
+}

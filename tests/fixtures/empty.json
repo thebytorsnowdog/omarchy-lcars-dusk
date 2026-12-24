@@ -1,0 +1,33 @@
+{
+ "schema": 1,
+ "ts": 1798140000000,
+ "host": {
+  "name": "enterprise",
+  "kernel": "7.3.0",
+  "uptime_s": 60
+ },
+ "machine": {
+  "cpu_pct": null,
+  "cores": 18,
+  "load": [
+   0,
+   0,
+   0
+  ],
+  "temp_c": null,
+  "mem_used": 1073741824,
+  "mem_total": 34359738368,
+  "swap_used": 0,
+  "swap_total": 0,
+  "disk_used": 1073741824,
+  "disk_total": 1099511627776,
+  "fans_rpm": [],
+  "battery": null,
+  "net": null,
+  "top": []
+ },
+ "t3": null,
+ "agents": [],
+ "ringer": null,
+ "usage": []
+}

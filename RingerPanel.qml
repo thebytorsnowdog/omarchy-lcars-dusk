@@ -20,6 +20,8 @@ Item {
       readonly property bool live: !!run && run.live
       readonly property bool hasFailed: !!run && run.fail > 0
       ui: root.ui
+      accessibleName: run ? "Open Ringside for " + (run.name || "Ringer run") : ""
+      accessibleDescription: run ? root.ui.join([live ? run.done + " of " + run.total + " done" : count.text, progress.text]) : ""
       y: index * root.rowH
       width: root.width
       height: root.rowH
@@ -54,6 +56,7 @@ Item {
         color: root.ui.c("blue")
       }
       Prose {
+        id: progress
         ui: root.ui
         size: 13.5
         text: !row.run ? "" : root.ui.join([row.live ? row.run.running + " running" : "Last run", row.live ? "" : row.run.pass + " passed", row.run.fail + " failed",

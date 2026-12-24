@@ -55,6 +55,8 @@ Item {
       readonly property var agent: root.ui.at(root.agents, index)
       readonly property string title: agent ? root.ui.threadTitle(agent.thread) : ""
       ui: root.ui
+      accessibleName: agent ? "Focus " + (agent.provider || "agent") + " process " + agent.pid : ""
+      accessibleDescription: agent ? root.ui.join([project.text, host.text]) : ""
       y: root.headH + index * root.rowH
       width: root.width
       height: root.rowH

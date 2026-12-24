@@ -1,15 +1,19 @@
 #!/usr/bin/env python3
 """Behavioural check for collector.py: tests/check_collector.py <collector.py>"""
-import json, os, shutil, sqlite3, subprocess, sys, tempfile, time
+import json, os, runpy, shutil, sqlite3, subprocess, sys, tempfile, time
 from datetime import datetime, timezone
 from pathlib import Path
+from unittest.mock import patch
 
 COLLECTOR = Path(sys.argv[1]).resolve()
 if not COLLECTOR.exists():
     sys.exit(f"collector missing: {COLLECTOR}")
+collector = runpy.run_path(str(COLLECTOR))
 bad = []
 def ok(cond, msg):
     if not cond: bad.append(msg)
+def invalid_constant(token):
+    raise AssertionError(f"non-finite JSON token: {token}")
 def iso(ms): return datetime.fromtimestamp(ms / 1000, timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.") + f"{ms%1000:03d}Z"
 def run(home, *args, timeout=20):
     env = {k: v for k, v in os.environ.items() if not k.startswith("XDG_")} | {"HOME": str(home)}
@@ -17,7 +21,7 @@ def run(home, *args, timeout=20):
     if p.returncode or p.stderr.strip(): bad.append(f"exit {p.returncode}, stderr: {p.stderr[-800:]}")
     lines = p.stdout.strip().splitlines()
     if len(lines) != 1: sys.exit("\n".join(bad + [f"--once must print one line, got {len(lines)}"]))
-    return json.loads(lines[0])
+    return json.loads(lines[0], parse_constant=invalid_constant)
 KEYS = ["schema", "ts", "host", "machine", "t3", "agents", "ringer", "usage"]
 MACHINE = ["cpu_pct","cores","load","temp_c","mem_used","mem_total","swap_used","swap_total","disk_used","disk_total","fans_rpm","battery","net","top"]
 def shape(s, who):
@@ -29,8 +33,89 @@ def shape(s, who):
         ok(a["thread"] is None or a["host"] == "T3 Code", f"{who}: thread on a {a['host']} agent")
         ok(a["host"] in ("T3 Code","Herdr","Ringer","Terminal","Background"), f"{who}: agent host {a['host']}")
 
+def check_reads(tmp):
+    path = tmp / "environ"
+    path.write_bytes(b"abc\xff")
+    for reader in (collector["read"], collector["read_regular"]):
+        ok(reader(path, 4) == "abc\ufffd", f"{reader.__name__}: exact byte limit and replacement decoding")
+        try:
+            reader(path, 3)
+        except ValueError:
+            pass
+        else:
+            bad.append(f"{reader.__name__}: accepted an extra byte")
+
+    real_open, real_read = os.open, os.read
+    def open_environ(name, flags):
+        ok(name == "/proc/42/environ" and flags & os.O_NONBLOCK, "environ path or open flags")
+        return real_open(path, flags)
+    for offset in (4090, 4077):
+        # Split the variable name, then its value, across a page boundary.
+        prefix = b"OTHER=T3CODE_THREAD_ID=fake\0PAD="
+        path.write_bytes(prefix.ljust(offset - 1, b"x") + b"\0T3CODE_THREAD_ID=thread-42\0NEXT=private\0")
+        with patch.object(os, "open", open_environ), patch.object(os, "read", wraps=real_read) as reads:
+            ok(collector["thread_of"](42) == "thread-42", f"thread id split at offset {offset}")
+            ok([call.args[1] for call in reads.call_args_list] == [4096, 4096], "expected two 4 KiB reads")
+    path.write_bytes(b"X=" + b"x" * (262144 - 3) + b"\0T3CODE_THREAD_ID=too-late\0")
+    with patch.object(os, "open", open_environ), patch.object(os, "read", wraps=real_read) as reads:
+        ok(collector["thread_of"](42) is None, "thread beyond environment cap")
+        ok(sum(call.args[1] for call in reads.call_args_list) == 262144, "environ byte budget")
+
+
+def check_temperature(tmp):
+    devices = [("unrelated", "99999"), ("zenpower", "95000"), ("coretemp", "51000"),
+               ("coretemp", "63000"), ("macsmc_soc_die", "invalid")]
+    for i, (name, value) in enumerate(devices):
+        hwmon = tmp / "sys/class/hwmon" / f"hwmon{i}"
+        hwmon.mkdir(parents=True)
+        (hwmon / "name").write_text(name)
+        (hwmon / "temp1_input").write_text(value)
+    reads = []
+    def track(path):
+        reads.append(path)
+        return collector["read"](path)
+    temperature = collector["temperature"]
+    with patch.dict(temperature.__globals__, Path=lambda path: tmp / path.lstrip("/"), read=track):
+        ok(temperature() == 63.0, "temperature: take the hottest reading in the first valid group")
+    ok([p.name for p in reads[:len(devices)]] == ["name"] * len(devices), "temperature: discover names first")
+    inputs = [p.parent.name for p in reads if p.name == "temp1_input"]
+    ok(inputs[:1] == ["hwmon4"] and sorted(inputs[1:]) == ["hwmon2", "hwmon3"],
+       f"temperature: unexpected sensor reads {inputs}")
+
+
+def check_inputs(tmp, rr, usage, environment, expected):
+    run_data = json.dumps(dict(run_name="outside", pid=os.getpid(), state="running"))
+    usage_data = json.dumps(dict(id="outside", recentDays=[dict(messageCount=1)]))
+    files = [(rr / "unsafe.json", run_data, 1048576), (usage / "unsafe.json", usage_data, 262144),
+             (environment, "outside", 4096)]
+    environment.unlink()
+    for kind in ("FIFO", "symlink", "oversized"):
+        for path, data, limit in files:
+            if kind == "FIFO":
+                os.mkfifo(path)
+            elif kind == "symlink":
+                target = tmp / (path.parent.name + "-target")
+                target.write_text(data)
+                path.symlink_to(target)
+            else:
+                # Valid even if silently truncated at the byte limit.
+                path.write_text(data.ljust(limit + 1))
+        start = time.monotonic()
+        s = run(tmp, timeout=2)
+        ok(time.monotonic() - start < 2, f"{kind}: --once took at least two seconds")
+        shape(s, kind)
+        ok(s["ringer"] == expected["ringer"], f"{kind}: Ringer changed")
+        ok(s["usage"] == expected["usage"], f"{kind}: usage changed")
+        ok(s["t3"] and s["t3"]["environment"] is None and s["t3"]["active"] == expected["t3"]["active"],
+           f"{kind}: environment id accepted or active threads lost")
+        for path, _, _ in files:
+            path.unlink()
+
+
 tmp = Path(tempfile.mkdtemp())
 try:
+    check_reads(tmp)
+    check_temperature(tmp)
     # 1. An empty home.
     s = run(tmp); shape(s, "empty home")
     ok(s["t3"] is None and s["ringer"] is None and s["usage"] == [], f"empty home: {s['t3']} {s['ringer']} {s['usage']}")
@@ -95,6 +180,63 @@ try:
     if "gemini" in us:
         ok(us["gemini"]["limits"][0]["pct"] == 39.0, f"pct {us['gemini']['limits']}"); ok(us["gemini"]["days"] == list(range(7)), "days"); ok(us["gemini"]["limits"][0]["resets_ms"] == 1798498485214, f"resets {us['gemini']['limits']}")
     ok(raw["usage"] and raw["usage"][0]["id"] == "claude", "usage order starts with claude")
+
+    check_inputs(tmp, rr, u, d / "environment-id", raw)
+    plan = [row[3] for row in c.execute("explain query plan " + collector["RUNS"])]
+    ok(not any("CORRELATED SCALAR SUBQUERY" in step.upper() for step in plan), f"latest runs plan: {plan}")
+
+    marks = "\u202e\u200b\u200d\u2066\u2067\u2068\u2069\ufeff"
+    c.execute("update orchestration_v2_projection_threads set title=? where thread_id='b'", ("Be" + marks + "ta",))
+    runrow("a0", "a", 2, "completed", now-5*M, now-M)  # same ordinal and request time as a2
+    def message(i, run_id, text, role="assistant"):
+        ins("orchestration_v2_projection_messages", message_id=f"extra{i}", thread_id=run_id[0],
+            run_id=run_id, role=role, streaming=0, created_at=iso(now - M + i), updated_at=iso(now),
+            payload_json=json.dumps({"text": text}))
+    message(0, "b1", "old")
+    message(1, "b1", "\n   \n  Ne" + marks + "west\t beta\nsecond line")
+    for i in range(2, 6):
+        message(i, "b1", "  \n" + marks)
+    message(6, "b1", "oversized" + "x" * 1048576)
+    message(7, "b1", "private prompt", "user")
+    message(8, "a1", "outside the five newest")
+    for i in range(9, 14):
+        message(i, "a1", "\t")
+    overhead = len(json.dumps({"text": ""}))
+    message(14, "c2", " " * 4100 + "y" * (1048576 - overhead - 4100))
+    c.commit()
+    if hasattr(c, "setlimit"):
+        c.setlimit(sqlite3.SQLITE_LIMIT_LENGTH, 1048576)
+    queries = []
+    c.set_trace_callback(queries.append)
+    ok(collector["notes_of"](c, []) == {} and not queries, "empty note batch queried SQLite")
+    notes = collector["notes_of"](c, ["a2", "b1", "a1", "c2"])
+    c.set_trace_callback(None)
+    ok(len(queries) == 1, f"expected one notes query, got {len(queries)}")
+    ok(notes == {"a2": "Newest line", "b1": "Newest beta", "c2": "y"*159 + "…"}, f"batched notes: {notes}")
+
+    nan, inf = float("nan"), float("inf")
+    (rr / "numbers.json").write_text(json.dumps(base | dict(run_name="ru" + marks + "n", pid=os.getpid(),
+        totals=dict(done=nan, fail=inf, running=-inf))))
+    (u / "numbers.json").write_text(json.dumps(use | dict(id="test", name="Na" + marks + "me",
+        todayTotalTokens=inf, todayPrompts=nan, limits=[dict(percent=inf), dict(percent=nan)])))
+    checked = run(tmp)
+    active = checked["t3"]["active"] if checked["t3"] else []
+    ok([(a["id"], a["note"]) for a in active] == [("b", "Newest beta"), ("a", "Newest line")],
+       "oversized assistant payload or tied run changed the active notes")
+    ok(active and active[0]["title"] == "Beta", "format characters in thread title")
+    ok(checked["t3"] and [a["id"] for a in checked["t3"]["recent"]] == ["c"], "duplicate tied run")
+    numbers = next((r for r in checked["ringer"]["active"] if r["name"] == "run"), None)
+    ok(numbers and numbers["done"] == numbers["fail"] == numbers["running"] == 0, "Ringer name or non-finite totals")
+    entry = next((e for e in checked["usage"] if e["id"] == "test"), None)
+    ok(entry and entry["name"] == "Name" and entry["today_tokens"] == entry["today_prompts"] == 0
+       and not entry["limits"], "usage name or non-finite counters and limits")
+    with patch.object(os, "write", return_value=100):
+        try:
+            collector["emit"]({"invalid": nan})
+        except ValueError:
+            pass
+        else:
+            bad.append("emit accepted NaN")
 
     # 3. A damaged database must not take the rest down.
     c.close(); [p.unlink() for p in d.glob("statev2.sqlite*")]; db.write_bytes(b"not a database" * 99)

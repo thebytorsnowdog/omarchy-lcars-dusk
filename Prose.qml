@@ -6,7 +6,7 @@ Text {
   property real size: 14
 
   textFormat: Text.PlainText
-  font.family: "IBM Plex Sans Condensed"
+  font.family: ui.proseFont
   font.pixelSize: ui.fs(size)
   color: ui.c("foreground")
   elide: Text.ElideRight

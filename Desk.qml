@@ -100,6 +100,15 @@ Item {
   // ------------------------------------------------------------------- theme
 
   // Omarchy names some palette keys in two ways; the view uses the long ones.
+  readonly property var paletteKeys: ({
+    background: true, dark_background: true, darker_background: true, lighter_background: true,
+    selection: true, muted: true, foreground: true, dark_foreground: true,
+    light_foreground: true, bright_foreground: true, accent: true,
+    red: true, yellow: true, orange: true, green: true, cyan: true, blue: true, magenta: true, brown: true,
+    bright_red: true, bright_yellow: true, bright_green: true, bright_cyan: true,
+    bright_blue: true, bright_magenta: true,
+    lighter_bg: true, dark_fg: true, light_fg: true, bright_fg: true, purple: true
+  })
   readonly property var paletteAliases: ({
     lighter_bg: "lighter_background", dark_fg: "dark_foreground", light_fg: "light_foreground",
     bright_fg: "bright_foreground", purple: "magenta"
@@ -110,8 +119,10 @@ Item {
     String(text || "").split("\n").forEach(function(line) {
       var match = /^\s*([A-Za-z0-9_]+)\s*=\s*"(#[0-9A-Fa-f]{6})"\s*(?:#.*)?$/.exec(line)
       if (!match) return
-      found[match[1]] = match[2]
-      if (root.paletteAliases[match[1]]) aliased[root.paletteAliases[match[1]]] = match[2]
+      var key = match[1]
+      if (!Object.prototype.hasOwnProperty.call(root.paletteKeys, key)) return
+      found[key] = match[2]
+      if (Object.prototype.hasOwnProperty.call(root.paletteAliases, key)) aliased[root.paletteAliases[key]] = match[2]
     })
     // Caught half way through a theme change: keep the colours we have.
     if (found.background && found.foreground) root.colours = Object.assign(aliased, found)
@@ -154,17 +165,31 @@ Item {
 
   // T3 Code opens a link to one of its threads and comes to the front. Without
   // both ids there is no link, so just bring the window forward.
+  function validLinkId(v) {
+    return typeof v === "string" && v !== "." && v !== ".." && /^[A-Za-z0-9._:-]{1,200}$/.test(v)
+  }
+
   function openThread(id) {
     var environment = snapshot && snapshot.t3 ? snapshot.t3.environment : null
-    if (id && environment)
+    if (validLinkId(environment) && validLinkId(id))
       Quickshell.execDetached(["xdg-open", "t3code://threads/" + encodeURIComponent(environment) + "/" + encodeURIComponent(id)])
     else
       Quickshell.execDetached(["omarchy-launch-or-focus", "com.t3tools.T3Code", "gtk-launch com.t3tools.T3Code"])
     raised = false
   }
 
+  readonly property string ringsideScript: [
+    'if command -v ringer.py >/dev/null 2>&1; then',
+    '  exec ringer.py hud',
+    'fi',
+    'launcher=$HOME/.ringer/browser-8700.html',
+    '[[ -f $launcher && ! -L $launcher ]] || exit 0',
+    'uri=$(python3 -c "import sys; from pathlib import Path; print(Path(sys.argv[1]).as_uri())" "$launcher") || exit 1',
+    'exec xdg-open "$uri"'
+  ].join("\n")
+
   function openRingside() {
-    Quickshell.execDetached(["xdg-open", "http://127.0.0.1:8700"])
+    Quickshell.execDetached(["bash", "-c", ringsideScript])
     raised = false
   }
 
@@ -172,16 +197,25 @@ Item {
   // arrives as $1; nothing is written into the script.
   readonly property string focusScript: [
     'pid=$1',
-    '[[ $pid =~ ^[0-9]+$ ]] || exit 1',
-    'clients=$(hyprctl clients -j) || exit 1',
-    'while (( pid > 1 )); do',
-    '  address=$(jq -r --argjson pid "$pid" "first(.[] | select(.pid == \\$pid) | .address) // empty" <<<"$clients")',
+    'uid=$(id -u) || exit 1',
+    '[[ $uid =~ ^[0-9]+$ ]] || exit 1',
+    'declare -A seen=()',
+    'for ((depth=0; depth<64; depth++)); do',
+    '  [[ $pid =~ ^[0-9]+$ ]] && (( pid > 1 )) || exit 1',
+    '  [[ -z ${seen[$pid]} ]] || exit 1',
+    '  seen[$pid]=1',
+    '  owner=$(stat -c %u "/proc/$pid") || exit 1',
+    '  [[ $owner == "$uid" ]] || exit 1',
+    '  if (( depth == 0 )); then clients=$(hyprctl clients -j) || exit 1; fi',
+    '  address=$(jq -r --argjson pid "$pid" "first(.[] | select(.pid == \\$pid) | .address) // empty" <<<"$clients") || exit 1',
     '  if [[ -n $address ]]; then',
-    '    [[ $address =~ ^0x[0-9a-f]+$ ]] || exit 1',
-    '    exec hyprctl dispatch "hl.dsp.focus({ window = \\"address:$address\\" })"',
+    '    [[ $address =~ ^0x[0-9a-fA-F]+$ ]] || exit 1',
+    '    hyprctl dispatch "hl.dsp.focus({ window = \\"address:$address\\" })" && exit 0',
+    '    exec hyprctl dispatch focuswindow "address:$address"',
     '  fi',
-    '  pid=$(ps -o ppid= -p "$pid" | tr -d " ")',
-    '  [[ $pid =~ ^[0-9]+$ ]] || exit 1',
+    '  parent=$(ps -o ppid= -p "$pid") || exit 1',
+    '  [[ $parent =~ ^[[:blank:]]*([0-9]+)[[:blank:]]*$ ]] || exit 1',
+    '  pid=${BASH_REMATCH[1]}',
     'done',
     'exit 1'
   ].join("\n")

@@ -2,12 +2,15 @@
 """LCARS Desk collector: prints snapshots as described in docs/CONTRACT.md."""
 import argparse
 import json
+import math
 import os
 import re
 import select
 import sqlite3
+import stat
 import sys
 import time
+import unicodedata
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import quote
@@ -23,7 +26,10 @@ JUNK = re.compile(r"[\s\x00-\x1f\x7f-\x9f\ud800-\udfff]+")
 
 
 def clean(value, limit=120):
-    text = JUNK.sub(" ", "" if value is None else str(value)).strip()
+    text = "" if value is None else str(value)
+    if not text.isascii():
+        text = "".join(ch for ch in text if unicodedata.category(ch) != "Cf")
+    text = JUNK.sub(" ", text).strip()
     return text if len(text) <= limit else text[:limit - 1] + "…"
 
 
@@ -34,9 +40,32 @@ def guard(fn, default=None):
         return default
 
 
-def read(path):
-    with open(path, encoding="utf-8", errors="replace") as handle:
-        return handle.read()
+def _read_bounded(fd, max_bytes):
+    data = bytearray()
+    while len(data) <= max_bytes:
+        chunk = os.read(fd, min(65536, max_bytes + 1 - len(data)))
+        if not chunk:
+            return data.decode("utf-8", errors="replace")
+        data.extend(chunk)
+    raise ValueError("file exceeds byte limit")
+
+
+def read(path, max_bytes=262144):
+    fd = os.open(path, os.O_RDONLY | os.O_NONBLOCK)
+    try:
+        return _read_bounded(fd, max_bytes)
+    finally:
+        os.close(fd)
+
+
+def read_regular(path, max_bytes=262144):
+    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    try:
+        if not stat.S_ISREG(os.fstat(fd).st_mode):
+            raise ValueError("expected a regular file")
+        return _read_bounded(fd, max_bytes)
+    finally:
+        os.close(fd)
 
 
 def to_ms(stamp):
@@ -51,7 +80,9 @@ def to_iso(seconds):
 
 
 def num(value):
-    return value if isinstance(value, (int, float)) and not isinstance(value, bool) else 0
+    if isinstance(value, float):
+        return value if math.isfinite(value) else 0
+    return value if isinstance(value, int) and not isinstance(value, bool) else 0
 
 
 def provider_id(*names):
@@ -93,7 +124,7 @@ def link(pid, what):
 def cmdline(pid):
     try:
         args = read(f"/proc/{pid}/cmdline").rstrip("\0").split("\0")
-    except OSError:
+    except (OSError, ValueError):
         return []
     # A rewritten process title arrives as one space-separated string.
     return args[0].split(" ") if len(args) == 1 and " --" in args[0] else args
@@ -116,8 +147,6 @@ def agent_provider(pid, proc):
     if not provider:
         return None
     args = cmdline(pid)
-    if exe.startswith("/opt/Grok Bot") or (args and args[0].startswith("/opt/Grok Bot")):
-        return None
     if any(a.startswith("--type=") for a in args):
         return None
     if provider == "claude" and "--chrome-native-host" in args:
@@ -154,9 +183,27 @@ def project_of(pid):
 
 def thread_of(pid):
     """The T3 Code thread an agent works for. Reads this one variable, nothing else, from its environment."""
-    for entry in read(f"/proc/{pid}/environ").split("\0"):
-        if entry.startswith("T3CODE_THREAD_ID="):
-            return clean(entry.split("=", 1)[1], 200) or None
+    prefix = b"T3CODE_THREAD_ID="
+    partial = b""
+    remaining = 262144
+    fd = os.open(f"/proc/{pid}/environ", os.O_RDONLY | os.O_NONBLOCK)
+    try:
+        while remaining:
+            chunk = os.read(fd, min(4096, remaining))
+            remaining -= len(chunk)
+            # Only a real EOF can terminate an entry without a final NUL.
+            entries = (partial + (chunk or b"\0")).split(b"\0")
+            partial = entries.pop()
+            for entry in entries:
+                if entry.startswith(prefix):
+                    return clean(entry[len(prefix):].decode("utf-8", errors="replace"), 200) or None
+            if not chunk:
+                break
+            if not partial.startswith(prefix):
+                # Keep only enough of an unrelated entry to rule out a match.
+                partial = partial[:len(prefix)]
+    finally:
+        os.close(fd)
     return None
 
 
@@ -202,11 +249,13 @@ def temperature():
     named = {}
     for hwmon in Path("/sys/class/hwmon").glob("hwmon*"):
         name = guard(lambda: read(hwmon / "name").strip())
-        readings = [guard(lambda: int(read(p)) / 1000) for p in hwmon.glob("temp*_input")]
-        named.setdefault(name, []).extend(r for r in readings if r is not None)
+        named.setdefault(name, []).append(hwmon)
     for name in ("macsmc_soc_die", "coretemp", "k10temp", "zenpower"):
-        if named.get(name):
-            return round(max(named[name]), 1)
+        readings = [guard(lambda: int(read(p)) / 1000)
+                    for hwmon in named.get(name, ()) for p in hwmon.glob("temp*_input")]
+        hottest = max((r for r in readings if r is not None), default=None)
+        if hottest is not None:
+            return round(hottest, 1)
     for zone in sorted(Path("/sys/class/thermal").glob("thermal_zone*")):
         if re.search("soc|cpu|x86_pkg", guard(lambda: read(zone / "type"), ""), re.I):
             value = guard(lambda: round(int(read(zone / "temp")) / 1000, 1))
@@ -330,8 +379,9 @@ select t.thread_id id, t.title title, p.title project, json_extract(t.payload_js
   json_extract(r.payload_json,'$.modelSelection.model') model,
   json_extract(r.payload_json,'$.modelSelection.options') options
 from orchestration_v2_projection_threads t
-join orchestration_v2_projection_runs r on r.thread_id = t.thread_id and r.ordinal =
-  (select max(ordinal) from orchestration_v2_projection_runs x where x.thread_id = t.thread_id)
+join (select thread_id, max(ordinal) as max_ordinal from orchestration_v2_projection_runs
+      group by thread_id) m on m.thread_id = t.thread_id
+join orchestration_v2_projection_runs r on r.thread_id = m.thread_id and r.ordinal = m.max_ordinal
 left join projection_projects p on p.project_id = t.project_id
 where t.deleted_at is null
 """
@@ -344,15 +394,41 @@ def effort_of(options):
     return None
 
 
-def note_of(db, run_id):
-    rows = db.execute(
-        "select substr(json_extract(payload_json,'$.text'),1,4000) from orchestration_v2_projection_messages"
-        " where run_id=? and role='assistant' order by created_at desc limit 5", (run_id,))
-    for (text,) in rows:
-        for line in str(text or "").splitlines():
-            if clean(line):
-                return clean(line, 160)
-    return None
+def notes_of(db, run_ids):
+    if not run_ids:
+        return {}
+    placeholders = ",".join("?" for _ in run_ids)
+    # length(TEXT) loads the value and can trip SQLITE_LIMIT_LENGTH. Check
+    # its stored byte count first on SQLite versions with octet_length().
+    size_check = "length(payload_json) <= 1048576"
+    if sqlite3.sqlite_version_info >= (3, 43, 0):
+        size_check = f"case when octet_length(payload_json) <= 1048576 then {size_check} end"
+    sql = f"""
+        with ranked as (
+            select run_id, message_id,
+                row_number() over (partition by run_id order by created_at desc, message_id desc) as rn
+            from orchestration_v2_projection_messages
+            where run_id in ({placeholders}) and role='assistant' and {size_check}
+        )
+        select r.run_id, r.rn, case when json_valid(m.payload_json) then json_extract(m.payload_json,'$.text') end
+        from ranked r join orchestration_v2_projection_messages m on m.message_id = r.message_id
+        where r.rn <= 5
+    """
+    # Sorting the extracted text can exceed the row limit even for a valid
+    # payload. Rank only the IDs, then keep the lowest non-blank rank here.
+    best = {}
+    try:
+        for run_id, rank, text in db.execute(sql, run_ids):
+            if run_id in best and best[run_id][0] <= rank:
+                continue
+            for line in str(text or "").splitlines():
+                note = clean(line, 160)
+                if note:
+                    best[run_id] = (rank, note)
+                    break
+    except (sqlite3.OperationalError, sqlite3.DataError):
+        return {}  # Keep the threads usable on older SQLite builds.
+    return {run_id: note for run_id, (_, note) in best.items()}
 
 
 def thread_fields(row):
@@ -363,7 +439,12 @@ def thread_fields(row):
 
 def t3_query(db):
     now = time.time()
-    latest = db.execute(RUNS).fetchall()
+    by_thread = {}
+    for row in db.execute(RUNS):
+        prev = by_thread.get(row["id"])
+        if prev is None or (row["requested_at"], row["run_id"]) > (prev["requested_at"], prev["run_id"]):
+            by_thread[row["id"]] = row
+    latest = by_thread.values()
     waiting = {r[0] for r in db.execute(
         "select thread_id from orchestration_v2_projection_runtime_requests where status='pending'")}
     subagents = dict(db.execute("select thread_id, count(*) from orchestration_v2_projection_subagents"
@@ -377,10 +458,11 @@ def t3_query(db):
 
     running = sorted((r for r in latest if r["status"] in ACTIVE), key=started, reverse=True)[:12]
     done = sorted((r for r in latest if r["status"] not in ACTIVE), key=finished, reverse=True)[:12]
+    notes = notes_of(db, [r["run_id"] for r in running])
     active = [thread_fields(r) | {
         "effort": effort_of(r["options"]), "status": r["status"], "waiting": r["id"] in waiting,
         "started_ms": started(r), "branch": clean(r["branch"]) or None,
-        "subagents": subagents.get(r["id"], 0), "note": note_of(db, r["run_id"])} for r in running]
+        "subagents": subagents.get(r["id"], 0), "note": notes.get(r["run_id"])} for r in running]
     recent = [thread_fields(r) | {"status": clean(r["status"], 30), "completed_ms": finished(r),
         "duration_s": max(0, round((finished(r) - started(r)) / 1000))} for r in done]
 
@@ -410,7 +492,7 @@ def t3_query(db):
 
 def environment():
     """The id T3 Code uses for this machine in links to its threads."""
-    return clean(read(HOME / ".t3/userdata/environment-id"), 200) or None
+    return clean(read_regular(HOME / ".t3/userdata/environment-id", max_bytes=4096), 200) or None
 
 
 def t3():
@@ -419,6 +501,8 @@ def t3():
         return None
     db = sqlite3.connect(f"file:{quote(str(path))}?mode=ro", uri=True, timeout=0.25)
     try:
+        if hasattr(db, "setlimit"):
+            db.setlimit(sqlite3.SQLITE_LIMIT_LENGTH, 1048576)
         db.row_factory = sqlite3.Row
         db.execute("begin")  # one consistent view for the whole tick
         return t3_query(db)
@@ -444,12 +528,16 @@ def ringer():
     folder = HOME / ".ringer/runs"
     if not folder.is_dir():
         return None
-    files = [(guard(lambda: p.stat().st_mtime, 0), p) for p in folder.glob("*.json")]
+    files = []
+    for path in folder.glob("*.json"):
+        info = guard(path.lstat)
+        if info and stat.S_ISREG(info.st_mode) and info.st_size <= 1048576:
+            files.append((info.st_mtime, path))
     active, last = [], None
 
     def one(path):
         nonlocal last
-        run = json.loads(read(path))
+        run = json.loads(read_regular(path, max_bytes=1048576))
         totals, tasks = run.get("totals") or {}, run.get("tasks") or []
         name, total = clean(run.get("run_name"), 120), len(tasks)
         count = {k: int(num(totals.get(k))) for k in ("done", "pass", "fail", "running")}
@@ -472,7 +560,7 @@ def ringer():
 
 
 def usage_entry(path):
-    data = json.loads(read(path))
+    data = json.loads(read_regular(path, max_bytes=262144))
     ident = clean(data.get("id"), 30)
     ident = {"agy": "gemini", "antigravity": "gemini", "claudeAgent": "claude"}.get(ident, ident)
     days = [int(num(d.get("messageCount"))) for d in (data.get("recentDays") or [])[-7:]]
@@ -480,7 +568,7 @@ def usage_entry(path):
     limits = []
     for limit in data.get("limits") or []:
         percent = limit.get("percent")
-        if isinstance(percent, (int, float)) and percent >= 0:
+        if isinstance(percent, (int, float)) and 0 <= percent < math.inf:
             limits.append({"label": clean(limit.get("label"), 60), "pct": round(min(100.0, percent * 100), 1),
                            "resets_ms": guard(lambda: to_ms(limit.get("resetsAt")))})
     if not ident or not (limits or any(d > 0 for d in days)):
@@ -518,7 +606,7 @@ class Collector:
 
 
 def emit(snapshot):
-    data = (json.dumps(snapshot, separators=(",", ":")) + "\n").encode()
+    data = (json.dumps(snapshot, separators=(",", ":"), allow_nan=False) + "\n").encode()
     while data:
         data = data[os.write(1, data):]
 

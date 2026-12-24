@@ -17,6 +17,10 @@ HitRow {
   readonly property real textX: pillW + ui.px(16)
   readonly property real lineH: Math.round(ui.px(20) * k)
 
+  accessibleName: thread ? "Open thread " + title.text : ""
+  accessibleDescription: thread ? ui.join([thread.provider, project.text,
+    waiting ? "Needs you" : state_, elapsed, ui.threadMeta(thread), thread.note]) : ""
+
   Pill {
     id: pill
     ui: root.ui

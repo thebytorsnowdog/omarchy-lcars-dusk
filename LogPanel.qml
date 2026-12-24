@@ -19,10 +19,14 @@ Item {
       id: row
       required property int index
       readonly property var run: root.ui.at(root.recent, index)
+      readonly property string providerLabel: run && run.provider ? String(run.provider).toUpperCase() : ""
       readonly property string status: run ? String(run.status || "") : ""
       readonly property bool odd: status !== "" && status !== "completed"
       readonly property color markColor: root.ui.c(status === "interrupted" || status === "cancelled" ? "yellow" : "red")
       ui: root.ui
+      accessibleName: run ? "Open finished thread " + title.text : ""
+      accessibleDescription: run ? root.ui.join([context.text, root.ui.outcome(status),
+        duration.text ? "Duration " + duration.text : "", ago.text ? "Finished " + ago.text + " ago" : ""]) : ""
       y: index * root.rowH
       width: root.width
       height: root.rowH
@@ -70,9 +74,10 @@ Item {
         height: root.wide ? parent.height : root.ui.px(17)
       }
       Prose {
+        id: context
         ui: root.ui
         size: 13.5
-        text: row.run ? row.run.project || "" : ""
+        text: row.run ? root.ui.join([row.providerLabel, row.run.project]) : ""
         color: root.ui.c("dark_foreground")
         x: mark.x + (row.odd ? mark.width + root.ui.px(8) : 0); y: mark.y
         width: (root.wide ? duration.x - root.gap : root.width) - x

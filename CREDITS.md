@@ -13,9 +13,11 @@ All four come from NASA's image library. They have been cropped, resized, darken
 | `3-orbital-dawn.jpg` | [iss059e027932](https://images.nasa.gov/details/iss059e027932): sunrise above Indonesia, April 2019 | NASA |
 | `4-cosmic-cliffs.jpg` | [carina_nebula](https://images.nasa.gov/details/carina_nebula): the "Cosmic Cliffs" in the Carina Nebula, July 2022 | NASA, ESA, CSA, STScI |
 
-## Font
+## Fonts
 
 Antonio, by the Antonio Project Authors, under the SIL Open Font License: `assets/Antonio-OFL.txt`.
+
+IBM Plex Sans Condensed, by IBM Corp., under the SIL Open Font License 1.1: `assets/IBMPlex-OFL.txt`.
 
 ## Ideas
 

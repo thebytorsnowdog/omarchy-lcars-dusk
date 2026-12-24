@@ -34,7 +34,7 @@ To put `raise` on a key, add this to `~/.config/hypr/bindings.lua`:
 o.bind("SUPER + D", "LCARS Desk", "omarchy-shell lcars-desk raise")
 ```
 
-Escape, or a click on an empty part, also lowers it. Click a thread, or an agent working for one, to open that thread in T3 Code. Click any other agent to go to its window.
+When raised, Tab and Shift+Tab move focus across threads, agents, log rows and Ringer runs. Enter or Space opens the focused item, and Escape lowers the display. A click on an empty part also lowers it. Click a thread, or an agent working for one, to open that thread in T3 Code. Click any other agent to go to its window.
 
 While the display is showing, double-clicking the desktop no longer opens Omarchy's pickers.
 
@@ -46,15 +46,17 @@ While the display is showing, double-clicking the desktop no longer opens Omarch
 | Agents: Claude, Codex, Gemini, Grok, Cursor and OpenCode, wherever they run | Nothing extra |
 | Usage limits | Omarchy's own agent usage data |
 | Active work, log and runs today | [T3 Code](https://github.com/pingdotgg/t3code) |
-| Ringer runs | Ringer; the section is hidden without it |
+| Ringer runs | [Ringer](https://github.com/NateBJones-Projects/ringer); the section is hidden without it |
+
+Herdr is also detected as an optional terminal host for agents.
 
 T3 Code's database format is not a public interface. If an update changes it, those sections go blank and the rest carries on.
 
 ## Privacy
 
-The display reads local files and `/proc`, including one variable (`T3CODE_THREAD_ID`) from the environment of T3 Code's agents. It uses no network, opens T3 Code's database read-only, and never shows your prompts or account names.
+The display reads local files and `/proc`, and scans `/proc/<pid>/environ` locally for `T3CODE_THREAD_ID` only in T3 Code's own agent processes. It uses no network and opens T3 Code's database read-only. User-role prompt rows and `accountName` fields are never read or shown.
 
-It does show thread titles, project names and the first line of each running agent's latest message. Hide it before you share your screen.
+Assistant replies, thread titles, branch names and provider labels are shown verbatim and may echo sensitive text. The display also shows project names and the first line of each running agent's latest message. Hide it before you share your screen.
 
 ## Update
 
@@ -76,6 +78,8 @@ omarchy theme remove lcars-dusk
 
 ```bash
 python3 tests/check_collector.py collector.py
+python3 tests/check_security.py
+python3 tests/check_a11y.py
 tests/check_view.sh .     # draws every sample at three screen sizes, offscreen
 BACKDROP=backgrounds/1-airglow.jpg tools/render.sh . tests/fixtures/busy.json 1920x1080 preview.png
 ```

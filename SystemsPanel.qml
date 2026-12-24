@@ -60,10 +60,10 @@ Item {
         id: value
         ui: root.ui
         size: 17
-        text: bar.reading ? Math.round(bar.reading.pct) + "%" : ""
+        text: bar.reading ? Math.round(bar.reading.pct) + (bar.reading.warn ? "%!" : "%") : ""
         color: root.ui.c(bar.reading && bar.reading.warn ? "yellow" : "light_foreground")
         horizontalAlignment: Text.AlignRight
-        width: root.ui.px(42); x: detail.x - root.gap - width; height: parent.height
+        width: root.ui.px(48); x: detail.x - root.gap - width; height: parent.height
       }
       Prose {
         id: detail

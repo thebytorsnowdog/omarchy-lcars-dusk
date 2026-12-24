@@ -30,7 +30,7 @@ Item {
   readonly property real k: Math.max(1, Math.min(1.3, unit, width / ui.px(380)))
 
   readonly property real labelW: Math.round(ui.px(104) * k)
-  readonly property real pctW: Math.round(ui.px(40) * k)
+  readonly property real pctW: Math.round(ui.px(48) * k)
   readonly property real resetW: Math.round(ui.px(88) * k)
   readonly property real gap: ui.px(9)
 
@@ -45,7 +45,6 @@ Item {
       y: Math.round(root.offset(index) * root.unit)
       width: root.width
       height: Math.round((root.headU + limits.length * root.rowU) * root.unit)
-      opacity: stale ? 0.55 : 1
 
       Label {
         id: name
@@ -60,7 +59,7 @@ Item {
         id: tier
         ui: root.ui
         size: 14 * root.k
-        text: block.provider ? root.ui.join([block.provider.tier, block.stale ? "stale" : ""]) : ""
+        text: block.provider ? root.ui.join([block.stale ? "stale" : "", block.provider.tier]) : ""
         color: root.ui.c(block.stale ? "light_foreground" : "dark_foreground")
         x: name.width + root.gap
         width: Math.max(0, tokens.x - x - root.gap)
@@ -95,6 +94,7 @@ Item {
           }
           Gauge {
             ui: root.ui
+            opacity: block.stale ? 0.55 : 1
             x: root.labelW + root.gap
             width: pctText.x - x - root.ui.px(2)
             height: Math.round(root.ui.px(11) * root.k)
@@ -106,7 +106,7 @@ Item {
             id: pctText
             ui: root.ui
             size: 17 * root.k
-            text: Math.round(line.pct) + "%"
+            text: Math.round(line.pct) + (line.full ? "%!" : "%")
             color: root.ui.c(line.full ? "red" : "light_foreground")
             horizontalAlignment: Text.AlignRight
             x: root.width - root.resetW - root.gap - width

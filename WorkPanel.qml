@@ -52,6 +52,8 @@ Item {
   HitRow {
     ui: root.ui
     visible: root.count === 0 && !!root.last
+    accessibleName: root.last ? "Open last thread " + lastTitle.text : ""
+    accessibleDescription: root.last ? root.ui.join([root.last.provider, lastMeta.text, lastPill.text]) : ""
     y: idle.y + idle.height + root.ui.px(10)
     width: root.width; height: root.ui.px(56)
     onClicked: if (root.last) root.ui.openThread(String(root.last.id))
@@ -72,6 +74,7 @@ Item {
       x: lastPill.width + root.ui.px(16); width: parent.width - x; height: root.ui.px(30)
     }
     Prose {
+      id: lastMeta
       ui: root.ui
       size: 15
       text: root.last ? root.ui.join([root.last.project, root.ui.modelName(root.last.model), root.ui.outcome(root.last.status) + " after " + root.ui.span(root.last.duration_s * 1000).toLowerCase()]) : ""

@@ -13,6 +13,11 @@ Item {
   property int bottomInset: 0
   property var palette: defaultPalette
   property bool raised: false
+  onRaisedChanged: {
+    if (raised) Qt.callLater(focusFirstAction)
+    // A row must lose focus before Qt removes it from tab navigation.
+    else forceActiveFocus()
+  }
 
   signal openThread(string id)
   signal openRingside()
@@ -24,23 +29,23 @@ Item {
   readonly property var defaultPalette: ({
     background: "#15161b",
     lighter_background: "#1e1f27",
-    selection: "#34324a",
-    muted: "#6a6678",
+    selection: "#4a4766",
+    muted: "#878296",
     foreground: "#b4a997",
-    dark_foreground: "#8f877b",
+    dark_foreground: "#989083",
     light_foreground: "#c4b9a6",
     bright_foreground: "#d3c8b5",
     accent: "#bd9068",
-    red: "#b0675f",
+    red: "#c47c74",
     orange: "#c4966c",
-    yellow: "#b39255",
+    yellow: "#b89658",
     green: "#6f9580",
     cyan: "#7f9fa9",
-    blue: "#6d87a6",
+    blue: "#7c96b5",
     magenta: "#a096bc",
     brown: "#8a6f58",
     bright_cyan: "#9cb8c0",
-    bright_blue: "#8aa2bf"
+    bright_blue: "#95adc9"
   })
   readonly property var colours: Object.assign({}, defaultPalette, palette || {})
 
@@ -57,6 +62,25 @@ Item {
 
   FontLoader { id: antonio; source: Qt.resolvedUrl("assets/Antonio.ttf") }
   readonly property string displayFont: antonio.status === FontLoader.Ready ? antonio.name : "Antonio"
+  FontLoader { id: plexRegular; source: Qt.resolvedUrl("assets/IBMPlexSansCondensed-Regular.ttf") }
+  FontLoader { source: Qt.resolvedUrl("assets/IBMPlexSansCondensed-Medium.ttf") }
+  FontLoader { source: Qt.resolvedUrl("assets/IBMPlexSansCondensed-SemiBold.ttf") }
+  readonly property string proseFont: plexRegular.status === FontLoader.Ready ? plexRegular.name : "IBM Plex Sans Condensed"
+
+  function focusFirstAction() {
+    if (!raised) return
+    var panels = [workPanel, agentsPanel, ringerPanel, logPanel]
+    for (var i = 0; i < panels.length; i++) {
+      var rows = panels[i].children
+      for (var j = 0; j < rows.length; j++) {
+        var row = rows[j]
+        if (row instanceof HitRow && row.activeFocusOnTab && row.visible && row.enabled) {
+          row.forceActiveFocus()
+          return
+        }
+      }
+    }
+  }
 
   // 1 on a 1512x982 laptop, about 1.45 at 3072x1728 and 1.25 at 1350x2400.
   readonly property real scale_: Math.max(0.85, Math.min(2.4, Math.pow(Math.max(1, width * height) / (1512 * 982), 0.292)))
@@ -440,6 +464,7 @@ Item {
   }
 
   WorkPanel {
+    id: workPanel
     ui: root
     x: root.workBox.x; y: root.workBox.y; width: root.workBox.width; height: root.workBox.height
   }
@@ -593,10 +618,12 @@ Item {
   }
 
   AgentsPanel {
+    id: agentsPanel
     ui: root
     x: root.agentsBox.x; y: root.agentsBox.y; width: root.agentsBox.width; height: root.agentsBox.height
   }
   RingerPanel {
+    id: ringerPanel
     ui: root
     visible: root.ringerH > 0
     x: root.ringerBox.x; y: root.ringerBox.y; width: root.ringerBox.width; height: root.ringerBox.height
@@ -611,6 +638,7 @@ Item {
     x: root.processBox.x; y: root.processBox.y; width: root.processBox.width; height: root.processBox.height
   }
   LogPanel {
+    id: logPanel
     ui: root
     x: root.logBox.x; y: root.logBox.y; width: root.logBox.width; height: root.logBox.height
   }

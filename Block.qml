@@ -15,7 +15,7 @@ Rectangle {
   readonly property bool lit: hue !== ""
   readonly property color ink: lit ? ui.c(hue) : ui.c("background")
 
-  color: lit ? ui.mix(hue, 0.24) : "transparent"
+  color: lit ? ui.mix(hue, 0.16) : "transparent"
 
   Behavior on color { ColorAnimation { duration: Style.duration(180) } }
 

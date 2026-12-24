@@ -2,14 +2,13 @@
   "schemaVersion": 1,
   "id": "snowy.lcars-desk",
   "name": "LCARS Desk",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "author": "Snowy",
   "license": "MIT",
   "description": "A muted LCARS operations display on the desktop: T3 Code threads, coding agents, usage limits and machine state. Shows while an LCARS theme is on.",
   "kinds": [
     "service"
   ],
-  "keepLoaded": true,
   "entryPoints": {
     "service": "Desk.qml"
   }

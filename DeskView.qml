@@ -132,6 +132,12 @@ Item {
   readonly property int runningCount: active.length - waitingCount - queuedCount
   readonly property var recent: t3 && t3.recent ? t3.recent : []
   readonly property var agents: snapshot && snapshot.agents ? snapshot.agents : []
+  // An agent goes by its thread's title when that thread is on the display.
+  function threadTitle(id) {
+    var all = id ? active.concat(recent) : []
+    for (var i = 0; i < all.length; i++) if (all[i] && all[i].id === id) return all[i].title || ""
+    return ""
+  }
   readonly property var usage: snapshot && snapshot.usage ? snapshot.usage : []
   readonly property var machine: snapshot && snapshot.machine ? snapshot.machine : null
   readonly property var processes: machine && machine.top ? machine.top : []

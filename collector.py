@@ -152,6 +152,14 @@ def project_of(pid):
     return clean(os.path.basename(cwd) or cwd, 60)
 
 
+def thread_of(pid):
+    """The T3 Code thread an agent works for. Reads this one variable, nothing else, from its environment."""
+    for entry in read(f"/proc/{pid}/environ").split("\0"):
+        if entry.startswith("T3CODE_THREAD_ID="):
+            return clean(entry.split("=", 1)[1], 200) or None
+    return None
+
+
 def agents(procs, uptime):
     found = {}
     for pid, proc in procs.items():
@@ -171,7 +179,10 @@ def agents(procs, uptime):
             if current not in tree:
                 tree.add(current)
                 stack.extend(children.get(current, []))
-        out.append({"provider": provider, "host": host_of(procs, pid), "project": project_of(pid), "pid": pid,
+        host = host_of(procs, pid)
+        # Workers started from a thread inherit its id, so ask only T3 Code's own agents.
+        thread = guard(lambda: thread_of(pid)) if host == "T3 Code" else None
+        out.append({"provider": provider, "host": host, "thread": thread, "project": project_of(pid), "pid": pid,
             "uptime_s": max(0, int(uptime - procs[pid]["start"] / TICK)),
             "cpu_pct": round(sum(procs[p]["cpu"] for p in tree), 1), "rss": sum(procs[p]["rss"] for p in tree)})
     return sorted(out, key=lambda a: (-a["cpu_pct"], a["pid"]))
@@ -393,8 +404,13 @@ def t3_query(db):
     scheduled = [{"title": clean(title), "next_ms": to_ms(when)} for title, when in db.execute(
         "select title, next_run_at from scheduled_tasks"
         " where enabled and next_run_at is not null order by next_run_at limit 5")]
-    return {"active": active, "recent": recent, "today": {"runs": runs_today, "threads": len(threads_today)},
+    return {"environment": guard(environment), "active": active, "recent": recent, "today": {"runs": runs_today, "threads": len(threads_today)},
             "hours": hours, "scheduled": scheduled}
+
+
+def environment():
+    """The id T3 Code uses for this machine in links to its threads."""
+    return clean(read(HOME / ".t3/userdata/environment-id"), 200) or None
 
 
 def t3():

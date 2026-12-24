@@ -63,6 +63,7 @@
   ]
  },
  "t3": {
+  "environment": "sample",
   "active": [
    {
     "id": "t1",
@@ -244,6 +245,7 @@
   {
    "provider": "claude",
    "host": "T3 Code",
+   "thread": "t1",
    "project": "Coding",
    "pid": 43674,
    "uptime_s": 1080,
@@ -253,6 +255,7 @@
   {
    "provider": "claude",
    "host": "T3 Code",
+   "thread": "t2",
    "project": "Coding",
    "pid": 50701,
    "uptime_s": 2520,
@@ -262,6 +265,7 @@
   {
    "provider": "gemini",
    "host": "T3 Code",
+   "thread": "t3",
    "project": "character-sheet",
    "pid": 39204,
    "uptime_s": 420,
@@ -271,6 +275,7 @@
   {
    "provider": "codex",
    "host": "Herdr",
+   "thread": null,
    "project": "ringer",
    "pid": 61002,
    "uptime_s": 9000,
@@ -280,6 +285,7 @@
   {
    "provider": "claude",
    "host": "Ringer",
+   "thread": null,
    "project": "reader-tests",
    "pid": 70110,
    "uptime_s": 300,

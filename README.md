@@ -34,7 +34,7 @@ To put `raise` on a key, add this to `~/.config/hypr/bindings.lua`:
 o.bind("SUPER + D", "LCARS Desk", "omarchy-shell lcars-desk raise")
 ```
 
-Escape, or a click on an empty part, also lowers it. Click an agent to go to its window.
+Escape, or a click on an empty part, also lowers it. Click a thread, or an agent working for one, to open that thread in T3 Code. Click any other agent to go to its window.
 
 While the display is showing, double-clicking the desktop no longer opens Omarchy's pickers.
 
@@ -52,9 +52,17 @@ T3 Code's database format is not a public interface. If an update changes it, th
 
 ## Privacy
 
-The display reads local files and `/proc`. It uses no network, opens T3 Code's database read-only, and never shows your prompts or account names.
+The display reads local files and `/proc`, including one variable (`T3CODE_THREAD_ID`) from the environment of T3 Code's agents. It uses no network, opens T3 Code's database read-only, and never shows your prompts or account names.
 
 It does show thread titles, project names and the first line of each running agent's latest message. Hide it before you share your screen.
+
+## Update
+
+```bash
+omarchy theme update
+omarchy plugin update snowy.lcars-desk
+omarchy restart shell    # the running shell keeps the old code until it restarts
+```
 
 ## Remove
 

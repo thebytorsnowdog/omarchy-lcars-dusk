@@ -152,8 +152,14 @@ Item {
 
   // ----------------------------------------------------------------- actions
 
+  // T3 Code opens a link to one of its threads and comes to the front. Without
+  // both ids there is no link, so just bring the window forward.
   function openThread(id) {
-    Quickshell.execDetached(["omarchy-launch-or-focus", "com.t3tools.T3Code", "gtk-launch com.t3tools.T3Code"])
+    var environment = snapshot && snapshot.t3 ? snapshot.t3.environment : null
+    if (id && environment)
+      Quickshell.execDetached(["xdg-open", "t3code://threads/" + encodeURIComponent(environment) + "/" + encodeURIComponent(id)])
+    else
+      Quickshell.execDetached(["omarchy-launch-or-focus", "com.t3tools.T3Code", "gtk-launch com.t3tools.T3Code"])
     raised = false
   }
 
@@ -186,7 +192,7 @@ Item {
     for (var i = 0; i < agents.length; i++) if (agents[i] && agents[i].pid === pid) agent = agents[i]
     if (!agent) return
     if (agent.host === "T3 Code") {
-      openThread("")
+      openThread(agent.thread || "")
       return
     }
     Quickshell.execDetached(["bash", "-c", focusScript, "lcars-desk-focus", String(pid)])

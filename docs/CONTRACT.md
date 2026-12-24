@@ -26,6 +26,7 @@
     "top": [ { "name": "chrome", "cpu_pct": 12.1, "rss": 0 } ]   // up to 5, grouped by process name
   },
   "t3": {                      // null when T3 Code's database is not there
+    "environment": "id",       // this machine in t3code:// thread links, null if unknown
     "active": [ {              // newest started first, up to 12
       "id": "thread id", "title": "max 120", "project": "max 60",
       "provider": "claude", "model": "claude-opus-5-6", "effort": "high",
@@ -47,6 +48,7 @@
   "agents": [ {                // top-level coding-agent processes on this machine
     "provider": "claude",
     "host": "T3 Code",         // T3 Code | Herdr | Ringer | Terminal | Background
+    "thread": "thread id",     // T3 Code agents only, null when unknown
     "project": "basename of cwd, or null",
     "pid": 0, "uptime_s": 0, "cpu_pct": 0.0, "rss": 0       // cpu and rss sum the process tree
   } ],

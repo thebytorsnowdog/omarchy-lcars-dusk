@@ -25,7 +25,8 @@ def shape(s, who):
     ok(sorted(s["machine"]) == sorted(MACHINE), f"{who}: machine keys {sorted(s['machine'])}")
     ok(s["machine"]["mem_total"] > 1 << 28 and 0 < s["machine"]["mem_used"] < s["machine"]["mem_total"], f"{who}: memory")
     for a in s["agents"]:
-        ok(sorted(a) == sorted(["provider","host","project","pid","uptime_s","cpu_pct","rss"]), f"{who}: agent keys {sorted(a)}")
+        ok(sorted(a) == sorted(["provider","host","thread","project","pid","uptime_s","cpu_pct","rss"]), f"{who}: agent keys {sorted(a)}")
+        ok(a["thread"] is None or a["host"] == "T3 Code", f"{who}: thread on a {a['host']} agent")
         ok(a["host"] in ("T3 Code","Herdr","Ringer","Terminal","Background"), f"{who}: agent host {a['host']}")
 
 tmp = Path(tempfile.mkdtemp())
@@ -57,6 +58,7 @@ try:
         ins("orchestration_v2_projection_messages", message_id=f"m{k}", thread_id="a", run_id=run_id, role=r, streaming=0, created_at=iso(now-4*M+k*1000 if run_id=="a2" else now-55*M), updated_at=iso(now), payload_json=json.dumps({"text": txt}))
     def task(i, en, nxt): ins("scheduled_tasks", task_id=i, title=i, prompt="p", enabled=en, schedule_json="{}", project_id="p", workspace_strategy_json="{}", model_selection_json="{}", runtime_mode="x", interaction_mode="x", created_by="u", creation_source="w", created_at=iso(now), updated_at=iso(now), next_run_at=nxt, last_run_status="never", run_count=0)
     task("later",1,iso(now+90*M)); task("sooner",1,iso(now+30*M)); task("off",0,iso(now+M)); task("none",1,None)
+    (d / "environment-id").write_text("env-1\n")
     c.commit()   # left open on purpose: the collector must read beside a live writer
     rr = tmp/".ringer/runs"; rr.mkdir(parents=True)
     iso_now = lambda ms: datetime.fromtimestamp(ms/1000, timezone.utc).isoformat()
@@ -73,6 +75,7 @@ try:
     raw = run(tmp); shape(raw, "seeded"); t = raw["t3"]
     text = json.dumps(raw)
     ok("secret-person" not in text, "the account email leaked into the snapshot"); ok("secret prompt" not in text, "a user prompt leaked into the snapshot")
+    ok(t["environment"] == "env-1", f"environment {t['environment']!r}")
     ids = [x["id"] for x in t["active"]]; ok(ids == ["b","a"], f"active should be b then a (newest first, deleted hidden): {ids}")
     if ids == ["b","a"]:
         b, a = t["active"]

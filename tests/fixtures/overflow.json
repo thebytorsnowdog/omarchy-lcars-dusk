@@ -63,6 +63,7 @@
   ]
  },
  "t3": {
+  "environment": "sample",
   "active": [
    {
     "id": "o0",
@@ -396,6 +397,7 @@
   {
    "provider": "claude",
    "host": "T3 Code",
+   "thread": "o0",
    "project": "an-extremely-long-project-directory-name",
    "pid": 100,
    "uptime_s": 1080,
@@ -405,6 +407,7 @@
   {
    "provider": "claude",
    "host": "T3 Code",
+   "thread": "o1",
    "project": "an-extremely-long-project-directory-name",
    "pid": 101,
    "uptime_s": 2520,
@@ -414,6 +417,7 @@
   {
    "provider": "gemini",
    "host": "T3 Code",
+   "thread": "o2",
    "project": "an-extremely-long-project-directory-name",
    "pid": 102,
    "uptime_s": 420,
@@ -423,6 +427,7 @@
   {
    "provider": "codex",
    "host": "Herdr",
+   "thread": null,
    "project": "an-extremely-long-project-directory-name",
    "pid": 103,
    "uptime_s": 9000,
@@ -432,6 +437,7 @@
   {
    "provider": "claude",
    "host": "Ringer",
+   "thread": null,
    "project": "an-extremely-long-project-directory-name",
    "pid": 104,
    "uptime_s": 300,
@@ -441,6 +447,7 @@
   {
    "provider": "claude",
    "host": "T3 Code",
+   "thread": "o4",
    "project": "an-extremely-long-project-directory-name",
    "pid": 105,
    "uptime_s": 1080,
@@ -450,6 +457,7 @@
   {
    "provider": "claude",
    "host": "T3 Code",
+   "thread": "o5",
    "project": "an-extremely-long-project-directory-name",
    "pid": 106,
    "uptime_s": 2520,
@@ -459,6 +467,7 @@
   {
    "provider": "gemini",
    "host": "T3 Code",
+   "thread": "o6",
    "project": "an-extremely-long-project-directory-name",
    "pid": 107,
    "uptime_s": 420,
@@ -468,6 +477,7 @@
   {
    "provider": "codex",
    "host": "Herdr",
+   "thread": null,
    "project": "an-extremely-long-project-directory-name",
    "pid": 108,
    "uptime_s": 9000,
@@ -477,6 +487,7 @@
   {
    "provider": "claude",
    "host": "Ringer",
+   "thread": null,
    "project": "an-extremely-long-project-directory-name",
    "pid": 109,
    "uptime_s": 300,
@@ -486,6 +497,7 @@
   {
    "provider": "claude",
    "host": "T3 Code",
+   "thread": "o8",
    "project": "an-extremely-long-project-directory-name",
    "pid": 110,
    "uptime_s": 1080,
@@ -495,6 +507,7 @@
   {
    "provider": "claude",
    "host": "T3 Code",
+   "thread": "o9",
    "project": "an-extremely-long-project-directory-name",
    "pid": 111,
    "uptime_s": 2520,
@@ -504,6 +517,7 @@
   {
    "provider": "gemini",
    "host": "T3 Code",
+   "thread": "o10",
    "project": "an-extremely-long-project-directory-name",
    "pid": 112,
    "uptime_s": 420,
@@ -513,6 +527,7 @@
   {
    "provider": "codex",
    "host": "Herdr",
+   "thread": null,
    "project": "an-extremely-long-project-directory-name",
    "pid": 113,
    "uptime_s": 9000,
@@ -522,6 +537,7 @@
   {
    "provider": "claude",
    "host": "Ringer",
+   "thread": null,
    "project": "an-extremely-long-project-directory-name",
    "pid": 114,
    "uptime_s": 300,
@@ -531,6 +547,7 @@
   {
    "provider": "claude",
    "host": "T3 Code",
+   "thread": null,
    "project": "an-extremely-long-project-directory-name",
    "pid": 115,
    "uptime_s": 1080,

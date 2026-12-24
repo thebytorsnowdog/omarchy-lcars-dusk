@@ -53,6 +53,7 @@ Item {
       id: row
       required property int index
       readonly property var agent: root.ui.at(root.agents, index)
+      readonly property string title: agent ? root.ui.threadTitle(agent.thread) : ""
       ui: root.ui
       y: root.headH + index * root.rowH
       width: root.width
@@ -72,7 +73,7 @@ Item {
         id: project
         ui: root.ui
         size: root.tall ? 17 : 15.5
-        text: row.agent ? row.agent.project || "No project" : ""
+        text: row.agent ? row.title || row.agent.project || "No project" : ""
         font.weight: Font.Medium
         x: root.textX
         y: root.tall ? Math.round((parent.height - height - host.height) / 2) : 0
@@ -83,7 +84,7 @@ Item {
         id: host
         ui: root.ui
         size: 14
-        text: row.agent ? row.agent.host || "" : ""
+        text: !row.agent ? "" : row.title ? root.ui.join([row.agent.project, row.agent.host]) : row.agent.host || ""
         color: root.ui.c("dark_foreground")
         x: root.tall ? root.textX : project.x + project.width + root.gap
         y: root.tall ? project.y + project.height : 0

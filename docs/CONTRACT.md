@@ -56,7 +56,7 @@
     "active": [ { "name": "", "done": 0, "total": 0, "pass": 0, "fail": 0, "running": 0, "started_ms": 0 } ],
     "last": { "name": "", "pass": 0, "fail": 0, "total": 0, "finished_ms": 0 }    // or null
   },
-  "usage": [ {                 // providers with limits, or tokens in the last 7 days
+  "usage": [ {                 // providers with limits, or tokens in the last 7 days (max of Omarchy and T3 Code turn usage)
     "id": "claude", "name": "Claude", "tier": "Pro",
     "today_tokens": 0, "today_prompts": 0,
     "days": [0,0,0,0,0,0,0],   // tokens per day, oldest first, last = today

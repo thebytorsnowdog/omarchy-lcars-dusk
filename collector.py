@@ -11,7 +11,7 @@ import stat
 import sys
 import time
 import unicodedata
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import quote
 
@@ -22,6 +22,8 @@ UID = os.getuid()
 ACTIVE = ("queued", "preparing", "starting", "running", "waiting")
 AGENT_NAMES = {"claude": "claude", "codex": "codex", "agy": "gemini", "gemini": "gemini",
                "grok": "grok", "cursor-agent": "cursor", "opencode": "opencode"}
+PROVIDER_NAMES = {"claude": "Claude", "codex": "Codex", "gemini": "Gemini", "grok": "Grok",
+                  "cursor": "Cursor", "opencode": "OpenCode"}
 JUNK = re.compile(r"[\s\x00-\x1f\x7f-\x9f\ud800-\udfff]+")
 
 
@@ -490,24 +492,77 @@ def t3_query(db):
             "hours": hours, "scheduled": scheduled}
 
 
+def t3_usage(db, now=None):
+    """Per-provider token totals from T3 Code turnTokenUsage over the last 7 local days."""
+    now = time.time() if now is None else now
+    today = datetime.fromtimestamp(now).astimezone().date()
+    day_index = {today - timedelta(days=6 - i): i for i in range(7)}
+    since = to_iso(now - 8 * 86400)
+    size_check = "length(pt.payload_json) <= 1048576"
+    if sqlite3.sqlite_version_info >= (3, 43, 0):
+        size_check = f"case when octet_length(pt.payload_json) <= 1048576 then {size_check} end"
+    sql = f"""
+        select th.provider provider, th.provider_instance_id instance,
+               coalesce(pt.completed_at, pt.started_at) at,
+               case when json_valid(pt.payload_json) and json_type(pt.payload_json, '$.turnTokenUsage.inputTokens') in ('integer', 'real')
+                    then json_extract(pt.payload_json, '$.turnTokenUsage.inputTokens') end inp,
+               case when json_valid(pt.payload_json) and json_type(pt.payload_json, '$.turnTokenUsage.outputTokens') in ('integer', 'real')
+                    then json_extract(pt.payload_json, '$.turnTokenUsage.outputTokens') end outp
+        from orchestration_v2_projection_provider_turns pt
+        join orchestration_v2_projection_provider_threads th on th.provider_thread_id = pt.provider_thread_id
+        where coalesce(pt.completed_at, pt.started_at) >= ? and {size_check}
+    """
+    out = {}
+    try:
+        rows = db.execute(sql, (since,)).fetchall()
+    except (sqlite3.OperationalError, sqlite3.DataError):
+        return {}
+    for row in rows:
+        # In T3 Code turnTokenUsage, inputTokens includes cached/cache-creation tokens
+        # and outputTokens includes reasoning tokens.
+        tokens = max(0, int(num(row["inp"]))) + max(0, int(num(row["outp"])))
+        if tokens <= 0:
+            continue
+        ms = guard(lambda: to_ms(row["at"]))
+        if ms is None:
+            continue
+        day = datetime.fromtimestamp(ms / 1000).astimezone().date()
+        idx = day_index.get(day)
+        if idx is None:
+            continue
+        pid = provider_id(row["provider"], row["instance"])
+        if pid == "other":
+            continue
+        entry = out.setdefault(pid, {"today_tokens": 0, "today_prompts": 0, "days": [0] * 7})
+        entry["days"][idx] += tokens
+        if idx == 6:
+            entry["today_tokens"] += tokens
+            entry["today_prompts"] += 1
+    return out
+
+
 def environment():
     """The id T3 Code uses for this machine in links to its threads."""
     return clean(read_regular(HOME / ".t3/userdata/environment-id", max_bytes=4096), 200) or None
 
 
-def t3():
+def t3_read():
     path = HOME / ".t3/userdata/statev2.sqlite"
     if not path.is_file():
-        return None
+        return None, {}
     db = sqlite3.connect(f"file:{quote(str(path))}?mode=ro", uri=True, timeout=0.25)
     try:
         if hasattr(db, "setlimit"):
             db.setlimit(sqlite3.SQLITE_LIMIT_LENGTH, 1048576)
         db.row_factory = sqlite3.Row
         db.execute("begin")  # one consistent view for the whole tick
-        return t3_query(db)
+        return guard(lambda: t3_query(db)), guard(lambda: t3_usage(db), {})
     finally:
         db.close()
+
+
+def t3():
+    return t3_read()[0]
 
 
 # ---------------------------------------------------------------- Ringer and usage
@@ -559,12 +614,20 @@ def ringer():
     return {"active": active, "last": last}
 
 
-def usage_entry(path):
+def usage_entry(path, t3_tokens=None):
     data = json.loads(read_regular(path, max_bytes=262144))
     ident = clean(data.get("id"), 30)
     ident = {"agy": "gemini", "antigravity": "gemini", "claudeAgent": "claude"}.get(ident, ident)
     days = [int(num(d.get("messageCount"))) for d in (data.get("recentDays") or [])[-7:]]
     days = [0] * (7 - len(days)) + days
+    today_tokens = int(num(data.get("todayTotalTokens")))
+    today_prompts = int(num(data.get("todayPrompts")))
+    extra = (t3_tokens or {}).get(ident)
+    if extra:
+        today_tokens = max(today_tokens, extra["today_tokens"])
+        today_prompts = max(today_prompts, extra["today_prompts"])
+        days = [max(a, b) for a, b in zip(days, extra["days"])]
+        days[-1] = max(days[-1], today_tokens)
     limits = []
     for limit in data.get("limits") or []:
         percent = limit.get("percent")
@@ -574,14 +637,20 @@ def usage_entry(path):
     if not ident or not (limits or any(d > 0 for d in days)):
         return None
     return {"id": ident, "name": clean(data.get("name") or ident, 60), "tier": clean(data.get("tierLabel"), 40),
-            "today_tokens": int(num(data.get("todayTotalTokens"))),
-            "today_prompts": int(num(data.get("todayPrompts"))),
+            "today_tokens": today_tokens,
+            "today_prompts": today_prompts,
             "days": days, "limits": limits, "stale": bool(data.get("limitsStale"))}
 
 
-def usage():
+def usage(t3_tokens=None):
     paths = sorted((HOME / ".local/state/omarchy/agents/usage").glob("*.json"))
-    entries = [e for e in (guard(lambda: usage_entry(p)) for p in paths) if e]
+    entries = [e for e in (guard(lambda: usage_entry(p, t3_tokens)) for p in paths) if e]
+    seen = {e["id"] for e in entries}
+    for pid, extra in (t3_tokens or {}).items():
+        if pid not in seen and any(d > 0 for d in extra["days"]):
+            entries.append({"id": pid, "name": PROVIDER_NAMES.get(pid, pid.title()), "tier": "",
+                            "today_tokens": extra["today_tokens"], "today_prompts": extra["today_prompts"],
+                            "days": list(extra["days"]), "limits": [], "stale": False})
     order = ["claude", "codex", "gemini", "grok"]
     return sorted(entries, key=lambda e: (order.index(e["id"]) if e["id"] in order else len(order),
                                           e["name"].lower()))
@@ -599,10 +668,12 @@ class Collector:
         uptime = guard(lambda: float(read("/proc/uptime").split()[0]), 0.0)
         procs = guard(scan_processes, {})
         measured = guard(lambda: self.machine.rates(procs, uptime), False)
+        t3_data, t3_tokens = guard(t3_read, (None, {}))
         return {"schema": 1, "ts": int(time.time() * 1000),
             "host": {"name": self.name, "kernel": self.kernel, "uptime_s": int(uptime)},
-            "machine": guard(lambda: self.machine.snapshot(procs, measured)), "t3": guard(t3),
-            "agents": guard(lambda: agents(procs, uptime), []), "ringer": guard(ringer), "usage": guard(usage, [])}
+            "machine": guard(lambda: self.machine.snapshot(procs, measured)), "t3": t3_data,
+            "agents": guard(lambda: agents(procs, uptime), []), "ringer": guard(ringer),
+            "usage": guard(lambda: usage(t3_tokens), [])}
 
 
 def emit(snapshot):

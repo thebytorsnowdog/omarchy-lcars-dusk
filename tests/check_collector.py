@@ -112,10 +112,103 @@ def check_inputs(tmp, rr, usage, environment, expected):
             path.unlink()
 
 
+def check_t3_usage(base):
+    home = base / "t3-usage"
+    d = home / ".t3/userdata"
+    u = home / ".local/state/omarchy/agents/usage"
+    d.mkdir(parents=True)
+    u.mkdir(parents=True)
+    now_s = time.time()
+    now_ms = int(now_s * 1000)
+    two_days_ms = int((now_s - 2 * 86400) * 1000)
+    db = d / "statev2.sqlite"
+    c = sqlite3.connect(db)
+    c.executescript((Path(__file__).parent / "t3-schema.sql").read_text())
+
+    def ins(t, **kw):
+        c.execute(f"insert into {t} ({','.join(kw)}) values ({','.join('?'*len(kw))})", list(kw.values()))
+
+    ins("projection_projects", project_id="p", title="Coding", workspace_root="/x", scripts_json="[]",
+        created_at=iso(now_ms), updated_at=iso(now_ms))
+    for pid, prov, inst in (("th-g", "antigravity", "antigravity"),
+                            ("th-c", "claudeAgent", "claudeAgent"),
+                            ("th-x", "codex", "codex")):
+        ins("orchestration_v2_projection_provider_threads", provider_thread_id=pid, thread_id="t",
+            owner_node_id="n", provider=prov, provider_session_id="s", status="idle",
+            updated_at=iso(now_ms), payload_json="{}", driver=prov, provider_instance_id=inst)
+
+    def turn(tid, pth, ord_, at_ms, payload):
+        ins("orchestration_v2_projection_provider_turns", provider_turn_id=tid, thread_id="t",
+            provider_thread_id=pth, node_id="n", ordinal=ord_, status="completed",
+            started_at=iso(at_ms), completed_at=iso(at_ms),
+            payload_json=payload if isinstance(payload, str) else json.dumps(payload))
+
+    # 1. Gemini turns (today + 2 days ago); inputTokens already includes cachedInputTokens.
+    turn("g1", "th-g", 1, now_ms, {"turnTokenUsage": {"inputTokens": 1000, "cachedInputTokens": 800, "outputTokens": 250, "reasoningTokens": 50}})
+    turn("g2", "th-g", 2, now_ms, {"turnTokenUsage": {"inputTokens": 500, "outputTokens": 50}})
+    turn("g3", "th-g", 3, two_days_ms, {"turnTokenUsage": {"inputTokens": 3000, "outputTokens": 400}})
+    # 2. Claude turns with smaller counts than Omarchy JSON (must not double-count).
+    turn("c1", "th-c", 1, now_ms, {"turnTokenUsage": {"inputTokens": 100, "outputTokens": 50}})
+    # 3. Codex turns without Omarchy JSON (synthesized entry first).
+    turn("x1", "th-x", 1, now_ms, {"turnTokenUsage": {"inputTokens": 700, "outputTokens": 300}})
+    # 4. Bad payloads: malformed JSON, oversized payload, negative/bool/string non-finite counts.
+    turn("b1", "th-g", 4, now_ms, "{not json")
+    turn("b2", "th-g", 5, now_ms, json.dumps({"turnTokenUsage": {"inputTokens": 999999, "outputTokens": 1}, "pad": "x" * 1048576}))
+    turn("b3", "th-g", 6, now_ms, {"turnTokenUsage": {"inputTokens": -500, "outputTokens": True}})
+    turn("b4", "th-g", 7, now_ms, {"turnTokenUsage": {"inputTokens": "NaN", "outputTokens": "Infinity"}})
+    turn("b5", "th-g", 8, now_ms, '{"turnTokenUsage":{"inputTokens":1e999,"outputTokens":0}}')
+    c.commit()
+
+    agy_json = dict(id="agy", name="Gemini", tierLabel="Pro", todayTotalTokens=0, todayPrompts=0,
+                    limitsStale=False, recentDays=[{"date": str(i), "messageCount": 0} for i in range(7)],
+                    limits=[dict(label="Weekly (7-day)", percent=0.1, resetsAt=iso(now_ms + 3600000))])
+    claude_json = dict(id="claude", name="Claude", tierLabel="Pro", todayTotalTokens=5000, todayPrompts=9,
+                       limitsStale=False, recentDays=[{"date": str(i), "messageCount": 0} for i in range(6)] + [{"date": "today", "messageCount": 5000}],
+                       limits=[dict(label="Weekly (7-day)", percent=0.2, resetsAt=iso(now_ms + 3600000))])
+    (u / "agy.json").write_text(json.dumps(agy_json))
+    (u / "claude.json").write_text(json.dumps(claude_json))
+
+    s = run(home); shape(s, "t3-usage")
+    us = {x["id"]: x for x in s["usage"]}
+    ok(set(us) == {"claude", "codex", "gemini"}, f"t3-usage ids: {set(us)}")
+    if "gemini" in us:
+        g = us["gemini"]
+        ok(g["today_tokens"] == 1800 and g["today_prompts"] == 2, f"gemini today: {g}")
+        ok(g["days"][6] == 1800 and g["days"][4] == 3400, f"gemini days: {g['days']}")
+        ok(g["tier"] == "Pro" and len(g["limits"]) == 1, f"gemini kept Omarchy metadata: {g}")
+    if "claude" in us:
+        cl = us["claude"]
+        ok(cl["today_tokens"] == 5000 and cl["today_prompts"] == 9 and cl["days"][6] == 5000, f"claude max (no double count): {cl}")
+    if "codex" in us:
+        cx = us["codex"]
+        ok(cx["name"] == "Codex" and cx["limits"] == [] and cx["today_tokens"] == 1000 and cx["today_prompts"] == 1 and cx["days"][6] == 1000,
+           f"codex synthesized: {cx}")
+
+    # Now add codex.json with higher system-agent tokens: must keep Omarchy total.
+    codex_json = dict(id="codex", name="Codex", tierLabel="Pro", todayTotalTokens=4000, todayPrompts=3,
+                      limitsStale=False, recentDays=[{"date": str(i), "messageCount": 0} for i in range(6)] + [{"date": "today", "messageCount": 4000}],
+                      limits=[dict(label="Weekly (7-day)", percent=0.15, resetsAt=iso(now_ms + 3600000))])
+    (u / "codex.json").write_text(json.dumps(codex_json))
+    s2 = run(home); shape(s2, "t3-usage-codex-omarchy")
+    cx2 = next((x for x in s2["usage"] if x["id"] == "codex"), None)
+    ok(cx2 and cx2["today_tokens"] == 4000 and cx2["today_prompts"] == 3 and cx2["days"][6] == 4000 and len(cx2["limits"]) == 1,
+       f"codex kept higher Omarchy total: {cx2}")
+
+    # 5. Missing provider_turns table must not break t3 or usage.
+    c.execute("drop table orchestration_v2_projection_provider_turns")
+    c.commit()
+    c.close()
+    s3 = run(home); shape(s3, "t3-usage-missing-table")
+    ok(s3["t3"] is not None and len(s3["usage"]) == 3, f"missing provider_turns broke snapshot: t3={s3['t3'] is not None} usage={len(s3['usage'])}")
+    g3 = next((x for x in s3["usage"] if x["id"] == "gemini"), None)
+    ok(g3 and g3["today_tokens"] == 0, f"missing table gemini should fall back to Omarchy: {g3}")
+
+
 tmp = Path(tempfile.mkdtemp())
 try:
     check_reads(tmp)
     check_temperature(tmp)
+    check_t3_usage(tmp)
     # 1. An empty home.
     s = run(tmp); shape(s, "empty home")
     ok(s["t3"] is None and s["ringer"] is None and s["usage"] == [], f"empty home: {s['t3']} {s['ringer']} {s['usage']}")

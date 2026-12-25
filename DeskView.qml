@@ -143,6 +143,12 @@ Item {
   function limitsOf(p) { return p && p.limits ? p.limits : [] }
   // A limit whose reset has passed no longer says anything about now.
   function limitCounts(l) { return !!l && !(l.resets_ms && l.resets_ms <= now) }
+  function isPrimaryLimit(l) {
+    var name = limitLabel(l && l.label)
+    return name === "SESSION" || name === "WEEKLY" || name === "MONTHLY" || name === "DAILY"
+      || name === "ROLLING" || name === "SPEND LIMIT" || name === "INCLUDED CREDITS"
+      || name === "WEEKLY CREDITS" || name === "MONTHLY ALLOWANCE"
+  }
 
   // -------------------------------------------------------------------- data
 
@@ -172,10 +178,19 @@ Item {
     return ringer.last ? runs.concat([Object.assign({ live: false }, ringer.last)]) : runs
   }
   readonly property int ringerLive: ringer && ringer.active ? ringer.active.length : 0
-  readonly property int peakLimit: {
-    var peak = -1
-    usage.forEach(function(p) { root.limitsOf(p).forEach(function(l) { if (root.limitCounts(l)) peak = Math.max(peak, Math.round(l.pct)) }) })
-    return peak
+  readonly property int capacityPct: {
+    var sum = 0, count = 0
+    usage.forEach(function(p) {
+      var active = root.limitsOf(p).filter(function(l) { return root.limitCounts(l) })
+      if (!active.length) return
+      var primary = active.filter(function(l) { return root.isPrimaryLimit(l) })
+      var pool = primary.length ? primary : active
+      var used = 0
+      pool.forEach(function(l) { used = Math.max(used, Math.max(0, Math.min(100, Number(l.pct) || 0))) })
+      sum += 100 - used
+      count++
+    })
+    return count > 0 ? Math.round(sum / count) : -1
   }
   readonly property real tokensToday: usage.reduce(function(sum, p) { return sum + (Number(p.today_tokens) || 0) }, 0)
   readonly property real agentMemory: agents.reduce(function(sum, a) { return sum + (Number(a.rss) || 0) }, 0)
@@ -458,8 +473,8 @@ Item {
     ui: root
     x: root.col3; y: root.limitsBox.y
     width: root.legW; height: root.limitsBox.height
-    name: "LIMITS"; nameSize: root.portrait ? 20 : 18
-    figure: root.peakLimit >= 0 ? root.peakLimit + "%" : ""; figureSize: 46
+    name: "CAPACITY"; nameSize: root.portrait ? 20 : 18
+    figure: root.capacityPct >= 0 ? root.capacityPct + "%" : ""; figureSize: 46
     hue: "magenta"
   }
 

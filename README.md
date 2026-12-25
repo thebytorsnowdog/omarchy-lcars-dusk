@@ -44,7 +44,7 @@ While the display is showing, double-clicking the desktop no longer opens Omarch
 |---|---|
 | Systems and processes | Nothing extra |
 | Agents: Claude, Codex, Gemini, Grok, Cursor and OpenCode, wherever they run | Nothing extra |
-| Usage limits | Omarchy's own agent usage data |
+| Usage limits | Omarchy's own agent usage data, supplemented with T3 Code turn token counts |
 | Active work, log and runs today | [T3 Code](https://github.com/pingdotgg/t3code) |
 | Ringer runs | [Ringer](https://github.com/NateBJones-Projects/ringer); the section is hidden without it |
 

@@ -30,3 +30,13 @@ CREATE TABLE scheduled_tasks (
   created_by TEXT NOT NULL, creation_source TEXT NOT NULL, created_at TEXT NOT NULL,
   updated_at TEXT NOT NULL, next_run_at TEXT, last_run_status TEXT NOT NULL,
   run_count INTEGER NOT NULL);
+CREATE TABLE orchestration_v2_projection_provider_threads (
+  provider_thread_id TEXT PRIMARY KEY, thread_id TEXT, owner_node_id TEXT,
+  provider TEXT NOT NULL, provider_session_id TEXT, status TEXT NOT NULL,
+  first_run_ordinal INTEGER, last_run_ordinal INTEGER, updated_at TEXT NOT NULL,
+  payload_json TEXT NOT NULL, driver TEXT, provider_instance_id TEXT);
+CREATE TABLE orchestration_v2_projection_provider_turns (
+  provider_turn_id TEXT PRIMARY KEY, thread_id TEXT NOT NULL,
+  provider_thread_id TEXT NOT NULL, node_id TEXT NOT NULL, run_attempt_id TEXT,
+  ordinal INTEGER NOT NULL, status TEXT NOT NULL, started_at TEXT,
+  completed_at TEXT, payload_json TEXT NOT NULL);
